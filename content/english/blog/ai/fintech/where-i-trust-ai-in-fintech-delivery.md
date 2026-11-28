@@ -34,9 +34,9 @@ flowchart LR
 
 Color key: red marks ad hoc generation; orange marks reusable capabilities; blue marks context and controls; green marks lifecycle-wide AI-DLC; dashed violet marks the aspirational autonomous target.
 
-## Look what it can do
+## Stage 1: Vibe coding
 
-When the first coding models reached us, there was a lot of emphasis on using AI. In many companies tokenmaxxing became the metric. Tokenmaxxing means treating the number of AI tokens a person or team consumes as evidence of adoption and productivity. IBM defines it as the practice of incentivising employees to maximise AI token usage, often through usage leaderboards ([IBM, 2026](https://www.ibm.com/think/topics/tokenmaxxing)). LeadDev calls token usage the lines-of-code metric of the AI era: visible, quantifiable and disconnected from delivery outcomes ([LeadDev, 2026](https://leaddev.com/ai/tokenmaxxing-and-the-search-for-ai-metrics-that-matter)). That was the industry framing.
+When the first coding models reached us, there was a lot of emphasis on using AI. In many companies tokenmaxxing became the metric. Tokenmaxxing means treating the number of AI tokens a person or team consumes as evidence of adoption and productivity. IBM defines it as the practice of incentivising employees to maximise AI token usage, often through usage leaderboards ([IBM, 2026](https://www.ibm.com/think/topics/tokenmaxxing)). LeadDev compares token usage to lines of code: both are easy to count and can look like progress, but the number alone does not show whether the team delivered better software ([LeadDev, 2026](https://leaddev.com/ai/tokenmaxxing-and-the-search-for-ai-metrics-that-matter)). That was the industry framing.
 
 In our company the response was more positive. We encouraged people to use AI on real work. There were no leaderboards and no pressure to burn tokens for their own sake. Developers started producing code at scale.
 
@@ -48,17 +48,33 @@ That is when the pain moved from the developer to the reviewer. The developer ha
 
 The accountable names did not move. The developer stayed accountable for the intent and the Jira record. The reviewer became accountable for the verification they performed. What shifted was the burden of understanding and the exposure of a missed defect, not accountability itself. When one person can generate in an hour what a team used to review in a day, that burden is where the bottleneck appears.
 
-Wrong use of AI had a second cost. People exhausted their token allocation early in the sprint and then had to redo work that should have been right the first time. The encouragement to use AI did not come with a larger allocation.
+## Stage 2: Reusable capabilities
 
-Then came meta-prompting. Instead of writing every prompt themselves, people could describe a requirement to an agent and ask it to create a prompt for Copilot. Some asked for workflows using loop engineering or harness engineering. We turned those prompts into capabilities using our coding assistant's extension points: skills, agents, custom prompts, hooks, scripts and MCP tools. Teams could chain capabilities and run them in loops. For small, well-defined tasks, it worked.
+Anthropic defines prompt engineering as methods for writing and organising LLM instructions ([Anthropic, 2025](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)). That is exactly what skills, agents, custom prompts, hooks, scripts and MCP tools were. A skill captured a repeated task. A custom instruction carried a standing rule into every session. A hook ran a check at a fixed point. A script made a step deterministic. An MCP tool gave the agent a controlled way to reach an external system.
+
+This solved a real problem. A prompt in a file can be reviewed and diffed. A skill can be handed to another engineer. Two people starting the same task no longer depend on two different conversational phrasings. We moved from asking well to having a reusable way of asking.
 
 We organised the results into reusable capabilities instead of asking every developer to invent their own. The same ease that made a capability cheap to create made it cheap to create badly. Anyone with the right prompt could publish a rule, and nobody had to own it.
 
+There was also a governance problem inside the capability layer. Skills and instructions were written by whoever needed them. Two teams could carry two versions of the same standing rule. A prompt that quoted an old policy kept working long after the policy changed. More prompt files created more places for rules to drift apart.
+
+We started treating each capability as a repository artifact. It has an owner, a review path and a version. A hook that enforces a check is reviewed like code. A skill that carries a rule is reviewed like a standard. An MCP tool is granted only the access its task needs. None of that gives the capability the facts it needs. Governance stops a capability from becoming an unowned instruction. It does not tell the agent which policy version is current.
+
+I still see demos that stop here. The team shows a library of prompts, a set of skills and an agent that chains them together. The instruction is repeatable. The facts are not. The prompt can say "follow the payment-limit policy". It cannot tell the agent which policy version is current, where the ADR lives or whether the repository has already changed.
+
+A prompt can ask the agent to run tests. It cannot stop the agent from shipping when the tests fail. That is a harness job.
+
+## Stage 3: Meta-prompting and loops
+
+Once the capabilities were reusable, people stopped writing every prompt by hand. They described a requirement to an agent and asked it to create a prompt for Copilot. Some asked for workflows using loop engineering or harness engineering. Those prompts became capabilities through the coding assistant's extension points. Teams could chain capabilities and run them in loops. For small, well-defined tasks, it worked.
+
 IBM defines meta prompting as an advanced prompt-engineering technique that gives a model a reusable, step-by-step template, so the model solves a category of tasks rather than a single problem ([IBM, 2026](https://www.ibm.com/think/topics/meta-prompting)). In our teams it took a practical form: we asked a model to write and refine the prompt that another model would follow. That made a capability faster to build. It also made a bad rule faster to copy.
+
+## Stage 4: Context engineering
 
 This solved part of the problem of how content got created. It did not solve what content should exist. Even in fintech we found that large parts of the design never appeared in the end artifact. We rolled out templates as directions for agents to ask the user for the missing information. That was the first phase of context engineering.
 
-## The token wall
+Wrong use of AI had a second cost. People exhausted their token allocation early in the sprint and then had to redo work that should have been right the first time. The encouragement to use AI did not come with a larger allocation.
 
 People on my teams still ran out of tokens before the sprint ended. Some waited for the monthly reset. Others asked me for an extension.
 
@@ -74,22 +90,6 @@ Token accounting also changed the shape of a request. We treated the window as a
 
 We did not remove the budget problem. We made it manageable. A bounded bundle costs less, fails less often and leaves room for rework.
 
-## Building the capability layer
-
-Anthropic defines prompt engineering as methods for writing and organising LLM instructions ([Anthropic, 2025](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)). That is exactly what skills, custom instructions and hooks were. A skill captured a repeated task. A custom instruction carried a standing rule into every session. A hook ran a check at a fixed point. A script made a step deterministic. An MCP tool gave the agent a controlled way to reach an external system.
-
-This solved a real problem. A prompt in a file can be reviewed and diffed. A skill can be handed to another engineer. Two people starting the same task no longer depend on two different conversational phrasings. We moved from asking well to having a reusable way of asking.
-
-I still see demos that stop here. The team shows a library of prompts, a set of skills and an agent that chains them together. The instruction is repeatable. The facts are not. The prompt can say "follow the payment-limit policy". It cannot tell the agent which policy version is current, where the ADR lives or whether the repository has already changed.
-
-A prompt can ask the agent to run tests. It cannot stop the agent from shipping when the tests fail. That is a harness job.
-
-There was also a governance problem inside the capability layer. Skills and instructions were written by whoever needed them. Two teams could carry two versions of the same standing rule. A prompt that quoted an old policy kept working long after the policy changed. More prompt files created more places for rules to drift apart.
-
-We started treating each capability as a repository artifact. It has an owner, a review path and a version. A hook that enforces a check is reviewed like code. A skill that carries a rule is reviewed like a standard. An MCP tool is granted only the access its task needs. None of that gives the capability the facts it needs. Governance stops a capability from becoming an unowned instruction. It does not tell the agent which policy version is current.
-
-## The problem that prompts did not solve
-
 This is where the context failures showed up. Weaviate names four. Context poisoning puts an error into the context and later steps build on it. Context distraction pushes the agent to repeat past behaviour instead of reasoning about the current task. Context confusion lets irrelevant tools or documents pull the model toward the wrong instruction. Context clash leaves it choosing between contradictory assumptions ([Weaviate, 2025](https://weaviate.io/blog/context-engineering)).
 
 Length made each failure more likely. Chroma tested 18 models and found that accuracy becomes unreliable as input length grows, even on simple tasks ([Chroma, 2025](https://research.trychroma.com/context-rot)). Liu et al. found that recall is highest when relevant information sits at the beginning or end of a long context and degrades in the middle ([Liu et al., 2023](https://arxiv.org/abs/2307.03172)). When a window filled, the harness compacted or pruned history. Compaction is a summary, and a summary can drop the constraint that mattered.
@@ -100,7 +100,7 @@ I stopped trying to fix this with larger windows. A larger window holds more mat
 
 Here is the failure I use when I explain this to new teams. A feature document links to a payment-limit policy. The policy was superseded, but the link still points at the old document. An earlier turn in the conversation states the new limit. The retrieved chunk states the old limit. The agent now holds a clash. If it resolves the clash toward the retrieved chunk, the generated code enforces the wrong control. If the conversation is compacted before review, the correction can disappear and the wrong limit survives as the only visible value. No amount of instruction wording fixes that. The fix is status on the policy, one approved version in the bundle and provenance that shows which version was used.
 
-## A structure for what to create
+## Stage 5: Governed knowledge and harness
 
 My answer was a taxonomy and an ontology. Both are our project design. They are not an external standard and make no conformance claim. The [documentation graph specification](/blog/ai/fintech/fintech-documentation-graph-sdd/) is where we wrote them down.
 
@@ -137,8 +137,6 @@ Buckets 2 to 5 carry declarative context. Bucket 1 and the templates in bucket 4
 
 Templates matter as much as the graph. A template tells the agent which fields must be filled and which source fills each field. Our construction work extracts a structured document from code through `code → AST → documentation` against a fixed Markdown template, then compares the filled template with the knowledge base from inception and elaboration ([Fintech AI-DLC approach](/blog/ai/fintech/fintech-aidlc-approach/)). Without the template, retrieval has no target shape.
 
-## Filling the structure
-
 Once the structure was defined, populating it became the work. This is where taxonomy meets operations.
 
 Git is the source of truth. We populate GitHub templates from Confluence at the start, so existing approved material becomes the first version of the knowledge base. After that, the direction changes. A CI/CD pipeline syncs the approved content back into Confluence as a read-only projection.
@@ -153,7 +151,11 @@ I treat that drill as part of the product. A knowledge base that cannot be rebui
 
 This is the part of the story I expected to be boring. It turned out to be the part that made the rest possible. A structure that nobody maintains becomes a second source of wrong answers.
 
-## The persona ceiling
+The harness turns that structure into enforcement. Rules and sensors turn a written standard into a gate. An additive gate, once confirmed, cannot be removed by a later builder. Auditable checkpoints sit at requirements sign-off, design approval, code review and release approval. The audit trail is produced by the lifecycle rather than assembled after an incident.
+
+Rules carry standing constraints. Sensors check objective facts. A rule can state that no change may write to production without an approved intent. A sensor can check that the intent exists and carries a release approval. A rule can state that an ADR is required for a boundary change. A sensor can check that the ADR is published and linked from the feature document. A rule can state a coverage floor. A sensor can read the test report. The distinction matters because a rule alone can be ignored by a model. A sensor produces evidence that the harness can act on.
+
+## Stage 6: AI-DLC across personas
 
 I lead AI, so I measure outcomes beyond the developer terminal. That changed the story again.
 
@@ -178,8 +180,6 @@ I stopped reporting a single speed number to leadership. A speed number without 
 
 The partnership is about extending that structure to the roles around the developer. The model can draft artifacts for each role. The role keeps the decision that carries accountability.
 
-## What the proof of concept changes
-
 In the proof of concept the developer's responsibility shifts. The developer moves toward code review and architecture decision making. Generation is no longer the scarce act. Judgment about whether a generated change satisfies a spec and an ADR is the scarce act.
 
 The product owner decides on intents. Our [persona model](/blog/ai/fintech/fintech-aidlc-approach/) gives the product owner intent, success criteria and sign-off, with requirements approval and release approval as gates.
@@ -196,15 +196,13 @@ The remaining roles keep their own decisions. The role definitions come from tha
 
 The point of the shift is not to remove people from delivery. It is to move each person from producing the first draft to owning the decision that only a human can sign.
 
-The harness makes that possible. Rules and sensors turn a written standard into a gate. An additive gate, once confirmed, cannot be removed by a later builder. Auditable checkpoints sit at requirements sign-off, design approval, code review and release approval. The audit trail is produced by the lifecycle rather than assembled after an incident.
-
 Each role also has a gate it cannot delegate to the model. Requirements approval and release approval sit with the product owner. Design review against non-functional requirements sits with the architect. Coverage floor and acceptance tests sit with the tester. Auditable checkpoints and automated compliance gates sit with security and compliance. Runbooks, rollback readiness and SLO conformance sit with SRE. A gate is not a suggestion in a prompt. When a gate fails, the lifecycle does not advance.
-
-Rules carry standing constraints. Sensors check objective facts. A rule can state that no change may write to production without an approved intent. A sensor can check that the intent exists and carries a release approval. A rule can state that an ADR is required for a boundary change. A sensor can check that the ADR is published and linked from the feature document. A rule can state a coverage floor. A sensor can read the test report. The distinction matters because a rule alone can be ignored by a model. A sensor produces evidence that the harness can act on.
 
 This is why the developer's change in responsibility matters. The developer used to be the person who produced the artifact and the person who checked it. In the proof of concept those acts separate. The model produces. The developer reviews against the spec and the ADR. The architect owns the decision when the change affects boundaries. The accountabilities do not move to the model.
 
-## What I trust now
+## Stage 7: Fully autonomous AI-DLC
+
+Stages 1 to 6 are in use in some form in our proof of concept. This stage is not. It is the direction I can justify, not a state we have reached. Fully autonomous AI-DLC would run routine lifecycle steps inside an approved policy and escalate everything outside that policy to a named person. Our proof of concept still keeps human decision gates at requirements sign-off, design approval, code review and release approval.
 
 Trust, for me, is no longer a feeling about a model. It is a property of a path from an approved source to a checked result.
 
