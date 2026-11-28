@@ -8,23 +8,59 @@ summary = "How token limits, reusable capabilities and a knowledge structure cha
 
 <!-- Status: full story draft. Persona decision rights are grounded in the earlier persona post. Review before clearing draft. -->
 
+The timeline below is a conceptual progression, not a universal sequence. The final stage is an aspiration; our fintech proof of concept still keeps human decision gates.
+
+```mermaid
+flowchart LR
+    V["Vibe coding<br/>One-off prompts<br/>Generate code"] --> P["Reusable capabilities<br/>Skills, agents, hooks,<br/>scripts and MCP tools"]
+    P --> M["Meta-prompting and loops<br/>Agents draft prompts<br/>Capabilities are chained"]
+    M --> C["Context engineering<br/>Curated context, token budgets<br/>Templates"]
+    C --> K["Governed knowledge and harness<br/>Fresh sources, provenance<br/>Verification gates"]
+    K --> D["AI-DLC across personas<br/>Lifecycle workflows and role gates<br/>HITL / OHOTL / AHOTL"]
+    D --> A["Fully autonomous AI-DLC<br/>Routine lifecycle execution within policy<br/>Exceptions escalated"]
+
+    classDef adHoc fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d;
+    classDef capabilities fill:#ffedd5,stroke:#c2410c,color:#7c2d12;
+    classDef context fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a;
+    classDef lifecycle fill:#dcfce7,stroke:#15803d,color:#14532d;
+    classDef target fill:#f3e8ff,stroke:#7e22ce,color:#581c87,stroke-dasharray:5 5;
+
+    class V adHoc;
+    class P,M capabilities;
+    class C,K context;
+    class D lifecycle;
+    class A target;
+```
+
+Color key: red marks ad hoc generation; orange marks reusable capabilities; blue marks context and controls; green marks lifecycle-wide AI-DLC; dashed violet marks the aspirational autonomous target.
+
 ## Look what it can do
 
 When the first coding models reached us, there was a lot of emphasis on using AI. In many companies tokenmaxxing became the metric. Tokenmaxxing means treating the number of AI tokens a person or team consumes as evidence of adoption and productivity. IBM defines it as the practice of incentivising employees to maximise AI token usage, often through usage leaderboards ([IBM, 2026](https://www.ibm.com/think/topics/tokenmaxxing)). LeadDev calls token usage the lines-of-code metric of the AI era: visible, quantifiable and disconnected from delivery outcomes ([LeadDev, 2026](https://leaddev.com/ai/tokenmaxxing-and-the-search-for-ai-metrics-that-matter)). That was the industry framing.
 
 In our company the response was more positive. We encouraged people to use AI on real work. There were no leaderboards and no pressure to burn tokens for their own sake. Developers started producing code at scale.
 
-This was the era when vibe coding became the fashionable thing. At first it worked. People used the model as a fast typewriter and a search tool that answered in prose. This worked quite well in the begining. 
+This was the era when vibe coding became the fashionable thing. At first it worked. People used the model as a fast typewriter and a search tool that answered in prose. In the beginning that worked quite well.
 
-Then confidence grew. Developers wanted to finish faster they could produce stuff they never fully understood. Few just tested the output and send it for review without understanding the code behind it. They accepted larger changes from the model both in the form of code and documents - changes they could not explain line by line and still reached the reviewer for review - because it passed a lot of output tests.
+Then confidence grew. Developers wanted to finish faster. They produced code and documents they never fully understood. Some tested the output and sent it for review without understanding the code behind it. Larger changes reached the reviewer, in code and in documents, because the change passed a large set of output tests. No one could explain those changes line by line.
 
-That is when the pain moved from the developer to the reviewer. The reviewer's sign-off is the last control before a change reaches production.
+That is when the pain moved from the developer to the reviewer. The developer had produced the artifact. The reviewer became the first person to understand it before it could pass. The reviewer's sign-off is the last control before a change reaches production. In fintech that sign-off carries audit consequence.
 
-The developer stayed accountable for the intent and jira, The reviewer became accountable for the verification they performed. What shifted was the burden of understanding and the exposure of a missed defect.
+The accountable names did not move. The developer stayed accountable for the intent and the Jira record. The reviewer became accountable for the verification they performed. What shifted was the burden of understanding and the exposure of a missed defect, not accountability itself. When one person can generate in an hour what a team used to review in a day, that burden is where the bottleneck appears.
+
+Wrong use of AI had a second cost. People exhausted their token allocation early in the sprint and then had to redo work that should have been right the first time. The encouragement to use AI did not come with a larger allocation.
+
+Then came meta-prompting. Instead of writing every prompt themselves, people could describe a requirement to an agent and ask it to create a prompt for Copilot. Some asked for workflows using loop engineering or harness engineering. We turned those prompts into capabilities using our coding assistant's extension points: skills, agents, custom prompts, hooks, scripts and MCP tools. Teams could chain capabilities and run them in loops. For small, well-defined tasks, it worked.
+
+We organised the results into reusable capabilities instead of asking every developer to invent their own. The same ease that made a capability cheap to create made it cheap to create badly. Anyone with the right prompt could publish a rule, and nobody had to own it.
+
+IBM defines meta prompting as an advanced prompt-engineering technique that gives a model a reusable, step-by-step template, so the model solves a category of tasks rather than a single problem ([IBM, 2026](https://www.ibm.com/think/topics/meta-prompting)). In our teams it took a practical form: we asked a model to write and refine the prompt that another model would follow. That made a capability faster to build. It also made a bad rule faster to copy.
+
+This solved part of the problem of how content got created. It did not solve what content should exist. Even in fintech we found that large parts of the design never appeared in the end artifact. We rolled out templates as directions for agents to ask the user for the missing information. That was the first phase of context engineering.
 
 ## The token wall
 
-Wrong use of AI had a second cost. People exhausted their token allocation early in the sprint and then had to redo work that should have been right the first time. The encouragement to use AI did not come with a larger allocation. People on my teams ran out of tokens before the sprint ended. Some waited for the monthly reset. Others asked me for an extension.
+People on my teams still ran out of tokens before the sprint ended. Some waited for the monthly reset. Others asked me for an extension.
 
 I stopped treating tokens as an API detail and started treating them as a budget. A budget changes behaviour. If a request fails on the last day of a sprint, the cost is not latency. The work stops until the next cycle.
 
@@ -40,15 +76,7 @@ We did not remove the budget problem. We made it manageable. A bounded bundle co
 
 ## Building the capability layer
 
-That is when we started using the extension points in our coding assistant: skills, agents, custom prompts, hooks, scripts and MCP tools. Teams around me turned those extension points into capabilities. Each one started as an instruction written down in a form the model could reuse.
-
-Every capability began as a prompt. They could be chained and run in loops. Teams called the practice loop engineering or harness engineering. For small, well-defined tasks it worked.
-
-We organised the results into reusable capabilities instead of asking every developer to invent their own. The same ease that made a capability cheap to create made it cheap to create badly. Anyone with the right prompt could publish a rule, and nobody had to own it.
-
-The prompt itself could be meta-prompted. IBM defines meta prompting as an advanced prompt-engineering technique that gives a model a reusable, step-by-step template, so the model solves a category of tasks rather than a single problem ([IBM, 2026](https://www.ibm.com/think/topics/meta-prompting)). In our teams it took a practical form: we asked a model to write and refine the prompt that another model would follow. A prompt that could produce prompts made a capability faster to build. It also made a bad rule faster to copy.
-
-Anthropic defines prompt engineering as methods for writing and organising LLM instructions ([Anthropic, 2025](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)). That is exactly what these artifacts were. A skill captured a repeated task. A custom instruction carried a standing rule into every session. A hook ran a check at a fixed point. A script made a step deterministic. An MCP tool gave the agent a controlled way to reach an external system.
+Anthropic defines prompt engineering as methods for writing and organising LLM instructions ([Anthropic, 2025](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)). That is exactly what skills, custom instructions and hooks were. A skill captured a repeated task. A custom instruction carried a standing rule into every session. A hook ran a check at a fixed point. A script made a step deterministic. An MCP tool gave the agent a controlled way to reach an external system.
 
 This solved a real problem. A prompt in a file can be reviewed and diffed. A skill can be handed to another engineer. Two people starting the same task no longer depend on two different conversational phrasings. We moved from asking well to having a reusable way of asking.
 
@@ -56,15 +84,11 @@ I still see demos that stop here. The team shows a library of prompts, a set of 
 
 A prompt can ask the agent to run tests. It cannot stop the agent from shipping when the tests fail. That is a harness job.
 
-So the capability layer answered "how to create" for a growing set of tasks. It left "what to create" untouched.
-
 There was also a governance problem inside the capability layer. Skills and instructions were written by whoever needed them. Two teams could carry two versions of the same standing rule. A prompt that quoted an old policy kept working long after the policy changed. More prompt files created more places for rules to drift apart.
 
 We started treating each capability as a repository artifact. It has an owner, a review path and a version. A hook that enforces a check is reviewed like code. A skill that carries a rule is reviewed like a standard. An MCP tool is granted only the access its task needs. None of that gives the capability the facts it needs. Governance stops a capability from becoming an unowned instruction. It does not tell the agent which policy version is current.
 
 ## The problem that prompts did not solve
-
-The remaining question was what to create at all. Even in fintech we found that large parts of the design never appeared in the end artifact. We rolled out templates as directions for agents to ask the user for the missing information. That was the first phase of context engineering.
 
 This is where the context failures showed up. Weaviate names four. Context poisoning puts an error into the context and later steps build on it. Context distraction pushes the agent to repeat past behaviour instead of reasoning about the current task. Context confusion lets irrelevant tools or documents pull the model toward the wrong instruction. Context clash leaves it choosing between contradictory assumptions ([Weaviate, 2025](https://weaviate.io/blog/context-engineering)).
 
