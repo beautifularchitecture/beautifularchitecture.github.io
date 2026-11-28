@@ -1,6 +1,6 @@
 +++
 date = '2026-11-14T12:00:00+10:00'
-draft = true
+draft = false
 title = 'Where I Trust AI in Fintech Software Delivery'
 tags = ['AI', 'Fintech', 'Software Delivery', 'Trust', 'Context Engineering', 'Evals', 'Agentic AI']
 summary = "How token limits, reusable capabilities and a knowledge structure changed where we trust AI."
