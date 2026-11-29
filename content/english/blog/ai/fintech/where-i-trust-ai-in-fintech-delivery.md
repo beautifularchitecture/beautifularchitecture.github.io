@@ -92,82 +92,51 @@ flowchart LR
 
 ## Stage 3: Meta-prompting and loops
 
-- Meta-prompting means using a prompt to create or guide other prompts ([IBM, 2026](https://www.ibm.com/think/topics/meta-prompting)).
-  - Instead of writing each prompt by hand, people described a requirement to an agent and asked it to draft a prompt for Copilot.
-  - Some asked for workflows using ideas such as harness engineering or loop engineering.
-  - The generated prompt could become a reusable capability through the coding assistant's extension points, then be chained with other capabilities or run in a loop.
-  - For a small, well-defined task, this could produce a useful starting point.
+- Meta-prompting **means using a prompt to create or guide other prompts** ([IBM, 2026](https://www.ibm.com/think/topics/meta-prompting)).
 - This made prompts faster to create, but it did not make them reliable by default.
-  - Naming a practice such as harness engineering did not specify the authoritative sources, acceptance criteria, verification gates or stop conditions.
-  - The generated prompt could omit a constraint or encode a mistaken assumption. If reused, chained or run in a loop, the same flaw could be repeated across many outputs.
-  - The failure moved upstream: instead of one weak prompt producing one poor result, a flawed meta-prompt could produce a prompt that repeated the mistake across tasks.
+  - A developer could turn an idea into a polished demo in a day. The demo might impress a manager, but it would show only that **few scenarios** in **one example worked**, not that the prompt handled different **inputs**, **edge cases**, when **contexts** changes, **model**, **coding agent** changes.
+  - A polished demo and detailed prompt could create false assurance: a later user might assume broader testing than had actually taken place. This resembles **automation bias**, where people make errors by relying on an imperfect automated aid ([Parasuraman and Manzey, 2010](https://doi.org/10.1177/0018720810376055)). **More precisely,** People may mistake a **popular**, **widely reused prompt** for one that has been **thoroughly tested**.
+  - A flawed meta-prompt could generate a faulty reusable prompt. Chaining it or running it in a loop could repeat the same error across tasks and downstream steps.
 - Scaling this safely required treating generated prompts as drafts.
-  - Teams needed to review, own and version them.
-  - Tests against representative tasks could catch known failures before wider reuse, while still leaving generated work subject to review.
+- Finally if you want to test it out - Instead of writing each prompt by hand, people described a requirement to an agent or created one from **meeting recording/transcript** and asked it to draft a prompt for Copilot.
+  - Some even asked for creating workflows using **principles of harness engineering** or **loop engineering**.
+  - None of it is to say that we have to stop experimenting - the only thing we must realize we are possibly dealing with reduced reliability as we add more layers of stochasticiy.
 
 ## Stage 4: Context engineering
 
-- This solved part of the problem of how content got created.
-  - It did not solve what content should exist.
-  - Even in fintech we found that large parts of the design never appeared in the end artifact.
-  - We rolled out templates as directions for agents to ask the user for the missing information.
-  - That was the first phase of context engineering.
-- Wrong use of AI had a second cost.
-  - People exhausted their token allocation early in the sprint and then had to redo work that should have been right the first time.
-  - The encouragement to use AI did not come with a larger allocation.
-- People on my teams still ran out of tokens before the sprint ended.
-  - Some waited for the monthly reset.
-  - Others asked me for an extension.
-- I stopped treating tokens as an API detail and started treating them as a budget.
-  - A budget changes behaviour.
-  - If a request fails on the last day of a sprint, the cost is not latency. The work stops until the next cycle.
-- We changed how we worked.
-  - We cut restatement.
-  - We stopped pasting whole repositories into a request.
-  - We asked which document actually carried the rule and loaded that one.
-  - A request that failed after three retries cost more than a request that succeeded once, so reducing rework became a way of protecting the allocation.
-- The budget had an effect on quality as well.
-  - Anthropic describes context as a finite attention budget with diminishing returns. Every new token draws on that budget ([Anthropic, 2025](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
-  - Long threads were not just expensive. They made recall worse.
-- I learned to ask two questions before any request.
-  - What does the model need to see?
-  - What can it safely ignore?
-  - Those questions became the start of context engineering, long before we had a name for it.
-- Token accounting also changed the shape of a request.
-  - We treated the window as a sequence of decisions: standing rules first, then the approved spec, then the current repository state, then evidence from the last run.
-  - Material that did not change the next action stayed out.
-  - When a thread grew too long, we wrote the decisions to a file and restarted from that file instead of carrying the transcript.
-  - Anthropic calls this structured note-taking, and it is the practical answer to lossy compaction ([Anthropic, 2025](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
-  - A compacted summary can keep the shape of a conversation and drop the one constraint that mattered.
-  - A file with named fields makes that loss visible.
-- We did not remove the budget problem. We made it manageable.
-  - A bounded bundle costs less, fails less often and leaves room for rework.
-- This is where the context failures showed up. Weaviate names four ([Weaviate, 2025](https://weaviate.io/blog/context-engineering)).
+- Agents and reusable capabilities gave us repeatable ways to build. The next challenge was defining what to build and which information should guide the work.
+  - We had to express the intent, requirements and constraints for each task.
+  - People added instructions through conversation or attached documents for the agent to use.
+- Neither approach guaranteed that the agent had the right context.
+  - Conversations could grow long, making important details harder to retrieve, especially when they appeared in the middle.
+  - Attached documents could be stale, irrelevant or contradictory.
+  - When context exceeded the available budget, the harness or coding agent would apply a loosy compression or compaction or prune it and lose a constraint.
+- These conditions increased the risk of missed requirements, conflicting decisions and confident but incorrect output.
   - Context poisoning puts an error into the context and later steps build on it.
   - Context distraction pushes the agent to repeat past behaviour instead of reasoning about the current task.
   - Context confusion lets irrelevant tools or documents pull the model toward the wrong instruction.
   - Context clash leaves it choosing between contradictory assumptions.
-- Length made each failure more likely.
-  - Chroma tested 18 models and found that accuracy becomes unreliable as input length grows, even on simple tasks ([Chroma, 2025](https://research.trychroma.com/context-rot)).
-  - Liu et al. found that recall is highest when relevant information sits at the beginning or end of a long context and degrades in the middle ([Liu et al., 2023](https://arxiv.org/abs/2307.03172)).
-  - When a window filled, the harness compacted or pruned history.
-  - Compaction is a summary, and a summary can drop the constraint that mattered.
-- In fintech these are not abstract failures.
-  - A stale policy version becomes a wrong limit.
-  - A retrieved customer message becomes an instruction.
-  - A summary of a design discussion loses the one restriction that kept a control in place.
-- I stopped trying to fix this with larger windows.
-  - A larger window holds more material. It does not decide which material is true.
-- Here is the failure I use when I explain this to new teams.
-  - A feature document links to a payment-limit policy.
-  - The policy was superseded, but the link still points at the old document.
-  - An earlier turn in the conversation states the new limit.
-  - The retrieved chunk states the old limit.
-  - The agent now holds a clash.
-  - If it resolves the clash toward the retrieved chunk, the generated code enforces the wrong control.
-  - If the conversation is compacted before review, the correction can disappear and the wrong limit survives as the only visible value.
-  - No amount of instruction wording fixes that.
-  - The fix is status on the policy, one approved version in the bundle and provenance that shows which version was used.
+  - In fintech addtionally we found that 
+    - large parts of the design never appeared in the end artifact.
+    - many aspects of design were not considered.
+    - reduce rework and token wastage 
+      - Wrong use of AI had a second cost.
+  - People exhausted their token allocation early in the sprint and then had to redo work that should have been right the first time. some even exhausted their tokens before the end of the sprint.
+  - The encouragement to use AI did not come with a larger allocation.
+  - We introduced templates that directed agents to ask users for missing information. That was our first step toward context engineering.
+- I learned to ask two questions before any request.
+    - The templates are placed and designed such that there is 
+      - right information 
+      - in the right format
+      - in the right time.
+- Now the real power of this approach in the way it is used now is
+  - simplicity
+  - easy to review.
+  - completeness
+  - repeatability.
+  - and it has consistently produced productivity increase - we have released it to atleast 4 applications across 2 spaces.
+- the real power is in its extensions.
+  - knowledge is organized into buckets which will enable it to be accessed and used in different ways - e.g. as a tool, through coding agent etc.
 
 ## Stage 5: Governed knowledge and harness
 
