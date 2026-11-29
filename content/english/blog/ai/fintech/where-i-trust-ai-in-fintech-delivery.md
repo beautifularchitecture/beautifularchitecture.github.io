@@ -8,8 +8,7 @@ summary = "How token limits, reusable capabilities and a knowledge structure cha
 
 <!-- Status: point-form story. Persona decision rights are grounded in the earlier persona post. -->
 
-- The timeline below is a conceptual progression, not a universal sequence.
-- The final stage is an aspiration; our fintech proof of concept still keeps human decision gates.
+- This is a **rough conceptual progression** of transition I have seen few domains undergo.
 
 ```mermaid
 flowchart LR
@@ -44,8 +43,7 @@ flowchart LR
 
 - When the first coding models reached us, there was a lot of emphasis on adopting use of AI.
 - Many companies **tokenmaxxing** became the **metric**.
-  - Tokenmaxxing means **treating** the **number of AI tokens** a person or team consumes as **evidence of adoption and productivity**.
-  - practice of **incentivising employees** to **maximise AI token usage**, often through usage leaderboards ([IBM, 2026](https://www.ibm.com/think/topics/tokenmaxxing)).
+  - Tokenmaxxing means **treating** the **number of AI tokens** a person or team consumes as **evidence of adoption and productivity**. Practice of **incentivising employees** to **maximise AI token usage**, often through usage leaderboards ([IBM, 2026](https://www.ibm.com/think/topics/tokenmaxxing)).
   - LeadDev compares token usage to lines of code: both are easy to count and can look like progress, but both are disconnected. ([LeadDev, 2026](https://leaddev.com/ai/tokenmaxxing-and-the-search-for-ai-metrics-that-matter)).
 - In our company the approach was more positive.
   - We encouraged people to use AI on real work.
@@ -57,11 +55,8 @@ flowchart LR
   - Developers wanted to finish faster.
   - They produced code and documents they never fully understood.
   - Some tested the output and sent it for review without being able to explain things line by line.
-  - Larger changes reached the reviewer, in code and in documents, because the change passed a large set of output tests.
-- That is when the pain moved from the developer to the reviewer.
+  - That is when the pain moved from the developer to the reviewer.
 - The developer stayed accountable for the intent and the Jira record.
-  - The reviewer became accountable for the verification they performed.
-  - What shifted was the burden of understanding and the exposure of a missed defect, not accountability itself.
 
 ## Stage 2: Reusable capabilities
 
