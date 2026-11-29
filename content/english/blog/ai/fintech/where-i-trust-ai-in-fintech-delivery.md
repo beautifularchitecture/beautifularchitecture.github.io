@@ -33,64 +33,55 @@ flowchart LR
     class A target;
 ```
 
-- Color key: red marks ad hoc generation; orange marks reusable capabilities; blue marks context and controls; green marks lifecycle-wide AI-DLC; dashed violet marks the aspirational autonomous target.
+- Color key: 
+  - red marks **ad hoc generation**; 
+  - orange marks **reusable capabilities**; 
+  - blue marks **context and controls**; 
+  - green marks **lifecycle-wide AI-DLC**; 
+  - dashed violet marks the **autonomous target**.
 
 ## Stage 1: Vibe coding
 
-- When the first coding models reached us, there was a lot of emphasis on using AI.
-- In many companies tokenmaxxing became the metric.
-  - Tokenmaxxing means treating the number of AI tokens a person or team consumes as evidence of adoption and productivity.
-  - IBM defines it as the practice of incentivising employees to maximise AI token usage, often through usage leaderboards ([IBM, 2026](https://www.ibm.com/think/topics/tokenmaxxing)).
-  - LeadDev compares token usage to lines of code: both are easy to count and can look like progress, but the number alone does not show whether the team delivered better software ([LeadDev, 2026](https://leaddev.com/ai/tokenmaxxing-and-the-search-for-ai-metrics-that-matter)).
-  - That was the industry framing.
-- In our company the response was more positive.
+- When the first coding models reached us, there was a lot of emphasis on adopting use of AI.
+- Many companies **tokenmaxxing** became the **metric**.
+  - Tokenmaxxing means **treating** the **number of AI tokens** a person or team consumes as **evidence of adoption and productivity**.
+  - practice of **incentivising employees** to **maximise AI token usage**, often through usage leaderboards ([IBM, 2026](https://www.ibm.com/think/topics/tokenmaxxing)).
+  - LeadDev compares token usage to lines of code: both are easy to count and can look like progress, but both are disconnected. ([LeadDev, 2026](https://leaddev.com/ai/tokenmaxxing-and-the-search-for-ai-metrics-that-matter)).
+- In our company the approach was more positive.
   - We encouraged people to use AI on real work.
   - There were no leaderboards and no pressure to burn tokens for their own sake.
-  - Developers started producing code at scale.
-- This was the era when vibe coding became the fashionable thing.
-  - At first it worked.
-  - People used the model as a fast typewriter and a search tool that answered in prose.
+- This was the era when vibe coding became the thing of the day.
   - In the beginning that worked quite well.
-- Then confidence grew.
+  - People used the model as a fast typewriter and a search tool that answered in prose.
+- Then confidence on tools grew.
   - Developers wanted to finish faster.
   - They produced code and documents they never fully understood.
-  - Some tested the output and sent it for review without understanding the code behind it.
+  - Some tested the output and sent it for review without being able to explain things line by line.
   - Larger changes reached the reviewer, in code and in documents, because the change passed a large set of output tests.
-  - No one could explain those changes line by line.
 - That is when the pain moved from the developer to the reviewer.
-  - The developer had produced the artifact.
-  - The reviewer became the first person to understand it before it could pass.
-  - The reviewer's sign-off is the last control before a change reaches production.
-  - In fintech that sign-off carries audit consequence.
-- The accountable names did not move.
-  - The developer stayed accountable for the intent and the Jira record.
+- The developer stayed accountable for the intent and the Jira record.
   - The reviewer became accountable for the verification they performed.
   - What shifted was the burden of understanding and the exposure of a missed defect, not accountability itself.
-  - When one person can generate in an hour what a team used to review in a day, that burden is where the bottleneck appears.
 
 ## Stage 2: Reusable capabilities
 
-- Anthropic defines prompt engineering as methods for writing and organising LLM instructions ([Anthropic, 2025](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
-- That is exactly what skills, agents, custom prompts, hooks, scripts and MCP tools were.
-  - A skill captured a repeated task.
-  - A custom instruction carried a standing rule into every session.
-  - A hook ran a check at a fixed point.
-  - A script made a step deterministic.
-  - An MCP tool gave the agent a controlled way to reach an external system.
-- This solved a real problem.
-  - A prompt in a file can be reviewed and diffed.
-  - A skill can be handed to another engineer.
-  - Two people starting the same task no longer depend on two different conversational phrasings.
-  - We moved from asking well to having a reusable way of asking.
-- We organised the results into reusable capabilities instead of asking every developer to invent their own.
-  - The same ease that made a capability cheap to create made it cheap to create badly.
-  - Anyone with the right prompt could publish a rule, and nobody had to own it.
-- There was also a governance problem inside the capability layer.
-  - Skills and instructions were written by whoever needed them.
-  - Two teams could carry two versions of the same standing rule.
-  - A prompt that quoted an old policy kept working long after the policy changed.
-  - More prompt files created more places for rules to drift apart.
-- We started treating each capability as a repository artifact.
+- Then started the era of **Prompt engineering** as methods for **writing and organising LLM instructions** ([Anthropic, 2025](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
+- Teams also started leveraging on **extension points** for **reusable capabilities**
+  - **skill and prompt files** - captured a repeated task.
+  - **custom instruction** introduced a standing rule into every session.
+  - **hook** ran a check at a fixed point.
+  - **script** made a step deterministic.
+  - **MCP tool** gave the agent a controlled way to reach an external system.
+- Reusable prompts made good practice repeatable.
+  - A prompt files and instructions could **capture coding conventions** and output formats so generated code and documents arrived in **a consistent form**.
+  - **prompts** files were **reviewable and diff-able**. 
+  - **Checks on recurring instructions** done earlier in the workflow. It **complemented code review**.
+- Reuse also **amplified mistakes** when capabilities lacked ownership and review.
+  - A **flawed instruction** or **hidden assumption** could lead to mistakes being repeated across many outputs.
+  - A **conflicting team rule** could continue to guide generated work after the source changed.
+  - A **reusable instruction** could also **conflict with current requirements** or **retrieved source material**, leaving the model **with competing directions**.
+- We started treating each capability as 
+- a repository artifact.
   - It has an owner, a review path and a version.
   - A hook that enforces a check is reviewed like code.
   - A skill that carries a rule is reviewed like a standard.
@@ -98,26 +89,21 @@ flowchart LR
   - None of that gives the capability the facts it needs.
   - Governance stops a capability from becoming an unowned instruction.
   - It does not tell the agent which policy version is current.
-- I still see demos that stop here.
-  - The team shows a library of prompts, a set of skills and an agent that chains them together.
-  - The instruction is repeatable. The facts are not.
-  - The prompt can say "follow the payment-limit policy".
-  - It cannot tell the agent which policy version is current, where the ADR lives or whether the repository has already changed.
-- A prompt can ask the agent to run tests.
-  - It cannot stop the agent from shipping when the tests fail. That is a harness job.
 
 ## Stage 3: Meta-prompting and loops
 
-- Once the capabilities were reusable, people stopped writing every prompt by hand.
-  - They described a requirement to an agent and asked it to create a prompt for Copilot.
-  - Some asked for workflows using loop engineering or harness engineering.
-  - Those prompts became capabilities through the coding assistant's extension points.
-  - Teams could chain capabilities and run them in loops.
-  - For small, well-defined tasks, it worked.
-- IBM defines meta prompting as an advanced prompt-engineering technique that gives a model a reusable, step-by-step template, so the model solves a category of tasks rather than a single problem ([IBM, 2026](https://www.ibm.com/think/topics/meta-prompting)).
-  - In our teams it took a practical form: we asked a model to write and refine the prompt that another model would follow.
-  - That made a capability faster to build.
-  - It also made a bad rule faster to copy.
+- Meta-prompting means using a prompt to create or guide other prompts ([IBM, 2026](https://www.ibm.com/think/topics/meta-prompting)).
+  - Instead of writing each prompt by hand, people described a requirement to an agent and asked it to draft a prompt for Copilot.
+  - Some asked for workflows using ideas such as harness engineering or loop engineering.
+  - The generated prompt could become a reusable capability through the coding assistant's extension points, then be chained with other capabilities or run in a loop.
+  - For a small, well-defined task, this could produce a useful starting point.
+- This made prompts faster to create, but it did not make them reliable by default.
+  - Naming a practice such as harness engineering did not specify the authoritative sources, acceptance criteria, verification gates or stop conditions.
+  - The generated prompt could omit a constraint or encode a mistaken assumption. If reused, chained or run in a loop, the same flaw could be repeated across many outputs.
+  - The failure moved upstream: instead of one weak prompt producing one poor result, a flawed meta-prompt could produce a prompt that repeated the mistake across tasks.
+- Scaling this safely required treating generated prompts as drafts.
+  - Teams needed to review, own and version them.
+  - Tests against representative tasks could catch known failures before wider reuse, while still leaving generated work subject to review.
 
 ## Stage 4: Context engineering
 
