@@ -102,46 +102,33 @@ flowchart LR
   - Context distraction pushes the agent to repeat past behaviour instead of reasoning about the current task.
   - Context confusion lets irrelevant tools or documents pull the model toward the wrong instruction.
   - Context clash leaves it choosing between contradictory assumptions (the graph can flag claim pairs with matching subjects and scope, overlapping validity periods and incompatible outcomes; a reviewer can confirm a `CONTRADICTS` relationship against the approved source).
-  - In fintech addtionally we found that 
-    - large parts of the design never appeared in the end artifact.
-    - many aspects of design were not considered.
-    - reduce rework and token wastage 
-      - Wrong use of AI had a second cost.
-  - People exhausted their token allocation early in the sprint and then had to redo work that should have been right the first time. some even exhausted their tokens before the end of the sprint.
-  - The encouragement to use AI did not come with a larger allocation.
-  - We introduced templates that directed agents to ask users for missing information. That was our first step toward context engineering.
-- I learned to ask two questions before any request.
-    - The templates are placed and designed such that there is 
-      - right information 
-      - in the right format
-      - in the right time.
 - Now the real power of this approach in the way it is used now is
   - simplicity
   - easy to review.
   - completeness
   - repeatability.
-  - and it has consistently produced productivity increase - we have released it to atleast 4 applications across 2 spaces.
+  - and it has consistently produced productivity increase 
+    - tried it with 5 year, 10 year, 15 year experienced engineers along with a staff engineer who guided them.
+    - we have released it to atleast 4 applications across 2 spaces - able to see consistent results.
 
+## Stage 5: Governed knowledge and Evalution
 
-## Stage 5: Governed knowledge and SLDC harness
-
+- Yes right now part of the knowledge engineering is manual but based on solid foundation.
+- End goal is to automate this and make it a result of conversation with the agent. 
 - Right now its already a win as it can be used to create code with a much better and complete context to coding agent.
 - The real power of this knowledge base is its extensions.
-  - The content is organized into buckets for retrieval through interfaces such as a tool or a coding agent.
-  - Each extension follows a well defined taxonomy and ontology. The taxonomy classifies knowledge items; the ontology defines the valid relationships between them.
-  - This shared model supports exact lookup, filtered search, semantic retrieval and knowledge-graph traversal in forward, reverse and hierarchical directions.
- - The taxonomy says what a thing is. The ontology says which relationships it may have.
-  - A document can link to another document. 
-  - A section can sit inside a document and inside a folder through containment.
-  - It cannot acquire an owner of its own without a front matter field.
-- The ontology names the relationships.
-  - `CONTAINS` preserves hierarchy.
-  - `LINKS_TO` preserves the reason one document refers to another.
-  - `HAS_PERSONA` records who a document serves.
-  - `HAS_SECTION` attaches structure.
-  - `EMBEDDED_WITH` records vector provenance.
-  - These relationships let an agent move from a feature to the documents that explain it, and from a changed document to every section that references it.
-- The AWS AI-DLC workspace gave us the hierarchy for authority.
+  - We used competency questions to define what the knowledge graph needed to represent and answer ([documentation graph specification](/blog/ai/fintech/fintech-documentation-graph-sdd/)).
+  - We grouped expected consumer actions into five usage buckets based on caller input and the result needed.
+  - The buckets describe retrieval patterns, not content categories: key lookup; discovery search; relationship navigation; compound retrieval and context assembly; governed use and assurance.
+  - Agents and tools use these patterns to retrieve context for a task.
+    - exact lookup
+    - filtered discovery
+    - Semantic Search
+    - Full Text Search
+    - Graph Traversal (reverse and forward)
+    - Hierarachical navigation.
+  - Each extension follows a well defined taxonomy and ontology(relations like `CONTAINS`, `LINKS_TO`). The taxonomy classifies knowledge items; the ontology defines the valid relationships between them.
+- The AWS framework workspace gave us the hierarchy for authority.
   - `memory/` holds `org.md`, `team.md`, `project.md` and `phases/`.
   - `templates/` holds one output-format override per artifact ([AWS Spaces and Intents](https://awslabs.github.io/aidlc-workflows/guide/03-spaces-and-intents/)).
   - A more specific file overrides a general one.
@@ -160,6 +147,16 @@ flowchart LR
   - The scope is the full delivery process, not code generation alone.
   - This framework out of the box comes with five phases, 33 stages, 14 agents, 11 workflow profiles and a 134-event audit taxonomy ([AI-DLC workflows](https://github.com/awslabs/aidlc-workflows), [phases and stages](https://github.com/awslabs/aidlc-workflows/blob/main/docs/guide/04-phases-and-stages.md)).
   - Those numbers matter because the work is represented as stages and gates rather than as a single long conversation.
+
+## Stage 7: Fully autonomous AI-DLC
+
+- This is something we are still experimenting on
+- some POCs have already worked and the output of it is going through review then will go to production in the coming sprint. 
+- We have done a usecase in one of the projects, testing has been done and thats going to production soon.
+- but that doesn't necessarily prove that it would work at scale.
+- we have a 
+  - large number and variety of projects 
+  - different workflow and process 
   - A scope selects which stages run.
   - A regulated feature can run the full lifecycle. A bugfix runs a small part of it.
 - The lifecycle also makes human involvement a choice per unit rather than a blanket rule.
@@ -168,15 +165,6 @@ flowchart LR
   - OHOTL means a human observes and can interrupt.
   - AHOTL means a human reviews at completion ([Fintech AI-DLC approach](/blog/ai/fintech/fintech-aidlc-approach/)).
 
-## Stage 7: Fully autonomous AI-DLC
-
-- This is something we are still experimenting on
-- some POCs have worked. 
-- We have done a usecase in one of the projects, testing has been done and thats going to production soon.
-- but that doesn't necessarily prove that it would work at scale.
-- we have a 
-  - large number and variety of projects 
-  - different workflow and process 
   - 
 ## References
 
