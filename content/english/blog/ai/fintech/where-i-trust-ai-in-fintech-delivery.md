@@ -8,7 +8,7 @@ summary = "How token limits, reusable capabilities and a knowledge structure cha
 
 <!-- Status: point-form story. Persona decision rights are grounded in the earlier persona post. -->
 
-- This is a **rough conceptual progression** of transition I have seen few domains undergo.
+- This is a rough conceptual model of the maturity progression I have observed in a few domains.
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,8 @@ flowchart LR
   - They produced code and documents they never fully understood.
   - Some tested the output and sent it for review without being able to explain things line by line.
   - That is when the pain moved from the developer to the reviewer.
-- The developer stayed accountable for the intent and the Jira record.
+- The developer stayed accountable for the intent and the Jira record but the reviewer became accountable for the verification they performed.
+
 
 ## Stage 2: Reusable capabilities
 
@@ -68,49 +69,39 @@ flowchart LR
   - **script** made a step deterministic.
   - **MCP tool** gave the agent a controlled way to reach an external system.
 - Reusable prompts made good practice repeatable.
-  - A prompt files and instructions could **capture coding conventions** and output formats so generated code and documents arrived in **a consistent form**.
-  - **prompts** files were **reviewable and diff-able**. 
-  - **Checks on recurring instructions** done earlier in the workflow. It **complemented code review**.
-- Reuse also **amplified mistakes** when capabilities lacked ownership and review.
+  - A prompt files and instructions could **capture coding conventions** and output formats so generated code and documents arrived in **a consistent form** and this was a **shift left** and it **complemented code review**.
+ - unlike vibe coding - **prompts** files were **reviewable and diff-able**. 
+- this very, reuse caused **mistakes** to also **amplify**
   - A **flawed instruction** or **hidden assumption** could lead to mistakes being repeated across many outputs.
   - A **conflicting team rule** could continue to guide generated work after the source changed.
   - A **reusable instruction** could also **conflict with current requirements** or **retrieved source material**, leaving the model **with competing directions**.
-- We started treating each capability as 
-- a repository artifact.
-  - It has an owner, a review path and a version.
-  - A hook that enforces a check is reviewed like code.
-  - A skill that carries a rule is reviewed like a standard.
-  - An MCP tool is granted only the access its task needs.
-  - None of that gives the capability the facts it needs.
-  - Governance stops a capability from becoming an unowned instruction.
-  - It does not tell the agent which policy version is current.
-
+- extension to this was meta prompting 
+  
 ## Stage 3: Meta-prompting and loops
 
 - Meta-prompting **means using a prompt to create or guide other prompts** ([IBM, 2026](https://www.ibm.com/think/topics/meta-prompting)).
-- This made prompts faster to create, but it did not make them reliable by default.
-  - A developer could turn an idea into a polished demo in a day. The demo might impress a manager, but it would show only that **few scenarios** in **one example worked**, not that the prompt handled different **inputs**, **edge cases**, when **contexts** changes, **model**, **coding agent** changes.
-  - A polished demo and detailed prompt could create false assurance: a later user might assume broader testing than had actually taken place. This resembles **automation bias**, where people make errors by relying on an imperfect automated aid ([Parasuraman and Manzey, 2010](https://doi.org/10.1177/0018720810376055)). **More precisely,** People may mistake a **popular**, **widely reused prompt** for one that has been **thoroughly tested**.
-  - A flawed meta-prompt could generate a faulty reusable prompt. Chaining it or running it in a loop could repeat the same error across tasks and downstream steps.
+- A developer could turn an idea in the morning and by afternoon you had something to demo to your manager. dangerous part about this is that you dont require to know to write a single line of code but you can still create a skill and enable user invocable that is run with a slash command.
+- A demo and detailed prompt could create false assurance: a later user might assume broader testing than had actually taken place. This resembles **automation bias** - **where people make errors by relying on an imperfect automated aid** ([Parasuraman and Manzey, 2010](https://doi.org/10.1177/0018720810376055)). **More precisely,** People may mistake a **popular**, **widely reused prompt** for one that has been **thoroughly tested**.
+  - A flawed harness + loop engineered step without proper controls could add layers on top of layers of stochasticity and reduce reliability. One way to see it is 10 repetition of 95% reliabile action would result in 60% reliability without proper controls in place.
 - Scaling this safely required treating generated prompts as drafts.
 - Finally if you want to test it out - Instead of writing each prompt by hand, people described a requirement to an agent or created one from **meeting recording/transcript** and asked it to draft a prompt for Copilot.
   - Some even asked for creating workflows using **principles of harness engineering** or **loop engineering**.
-  - None of it is to say that we have to stop experimenting - the only thing we must realize we are possibly dealing with reduced reliability as we add more layers of stochasticiy.
+  - not saying there is anything wrong in it, its **pretty easy to do** and **you dont even need to be technical to do it** and **there is nothing anyone can do to stop you from doing it** - but if not done properly it could be **counter productive.**
 
 ## Stage 4: Context engineering
 
-- Agents and reusable capabilities gave us repeatable ways to build. The next challenge was defining what to build and which information should guide the work.
+- Agents and reusable capabilities gave us repeatable ways to build - **this kind of focuses on how things needs to be done**. The next challenge was defining **what to build and which information should guide the work**.
   - We had to express the intent, requirements and constraints for each task.
-  - People added instructions through conversation or attached documents for the agent to use.
+  - People added **instructions or built context** - through **conversation** or attached **documents** for the agent to use.
 - Neither approach guaranteed that the agent had the right context.
-  - Conversations could grow long, making important details harder to retrieve, especially when they appeared in the middle.
+  - Conversations could grow long, **making important details harder to retrieve**, especially **when information is lost in the middle**.
   - Attached documents could be stale, irrelevant or contradictory.
   - When context exceeded the available budget, the harness or coding agent would apply a loosy compression or compaction or prune it and lose a constraint.
 - These conditions increased the risk of missed requirements, conflicting decisions and confident but incorrect output.
   - Context poisoning puts an error into the context and later steps build on it.
   - Context distraction pushes the agent to repeat past behaviour instead of reasoning about the current task.
   - Context confusion lets irrelevant tools or documents pull the model toward the wrong instruction.
-  - Context clash leaves it choosing between contradictory assumptions.
+  - Context clash leaves it choosing between contradictory assumptions (the graph can flag claim pairs with matching subjects and scope, overlapping validity periods and incompatible outcomes; a reviewer can confirm a `CONTRADICTS` relationship against the approved source).
   - In fintech addtionally we found that 
     - large parts of the design never appeared in the end artifact.
     - many aspects of design were not considered.
