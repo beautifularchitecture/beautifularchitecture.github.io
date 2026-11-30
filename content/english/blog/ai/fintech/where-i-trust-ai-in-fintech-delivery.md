@@ -117,25 +117,15 @@ flowchart LR
 - End goal is to automate this and make it a result of conversation with the agent. 
 - Right now its already a win as it can be used to create code with a much better and complete context to coding agent.
 - The real power of this knowledge base is its extensions.
-  - We used competency questions to define what the knowledge graph needed to represent and answer ([documentation graph specification](/blog/ai/fintech/fintech-documentation-graph-sdd/)).
-  - We grouped expected consumer actions into five usage buckets based on caller input and the result needed.
-  - The buckets describe retrieval patterns, not content categories: key lookup; discovery search; relationship navigation; compound retrieval and context assembly; governed use and assurance.
-  - Agents and tools use these patterns to retrieve context for a task.
+    - Agents and tools use these patterns to retrieve context for a task.
     - exact lookup
     - filtered discovery
     - Semantic Search
     - Full Text Search
     - Graph Traversal (reverse and forward)
     - Hierarachical navigation.
-  - Each extension follows a well defined taxonomy and ontology(relations like `CONTAINS`, `LINKS_TO`). The taxonomy classifies knowledge items; the ontology defines the valid relationships between them.
-- The AWS framework workspace gave us the hierarchy for authority.
-  - `memory/` holds `org.md`, `team.md`, `project.md` and `phases/`.
-  - `templates/` holds one output-format override per artifact ([AWS Spaces and Intents](https://awslabs.github.io/aidlc-workflows/guide/03-spaces-and-intents/)).
-  - A more specific file overrides a general one.
-  - Conflict is resolved by level before the model reads either rule.
 
 ## Stage 6: AI-DLC across personas
-
 - Just as tempting it is to create our own AIDLC I think I am of the opinion that we shouldn't create our own Harness for this purpose. AWS has its AIDLC ecosystem.
 - Development is only a part of the software delivery lifecycle.
   - Most of what we discussed above targets the developer persona.
