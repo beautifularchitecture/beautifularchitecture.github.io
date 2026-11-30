@@ -69,13 +69,12 @@ flowchart LR
   - **script** made a step deterministic.
   - **MCP tool** gave the agent a controlled way to reach an external system.
 - Reusable prompts made good practice repeatable.
-  - A prompt files and instructions could **capture coding conventions** and output formats so generated code and documents arrived in **a consistent form** and this was a **shift left** and it **complemented code review**.
  - unlike vibe coding - **prompts** files were **reviewable and diff-able**. 
 - this very, reuse caused **mistakes** to also **amplify**
-  - A **flawed instruction** or **hidden assumption** could lead to mistakes being repeated across many outputs.
-  - A **conflicting team rule** could continue to guide generated work after the source changed.
-  - A **reusable instruction** could also **conflict with current requirements** or **retrieved source material**, leaving the model **with competing directions**.
-- extension to this was meta prompting 
+  - A **flawed instruction** or **mistakes** also get repeated across many outputs.
+  - A **conflicting team rule**
+  - A **reusable instruction** could also **conflict with current requirements** 
+  - extension to this was meta prompting 
   
 ## Stage 3: Meta-prompting and loops
 
@@ -89,20 +88,17 @@ flowchart LR
 
 ## Stage 4: Context engineering
 
-- Agents and reusable capabilities gave us repeatable ways to build - **this kind of focuses on how things needs to be done**. The next challenge was defining **what to build and which information should guide the work**.
-  - We had to express the intent, requirements and constraints for each task.
-  - People added **instructions or built context** - through **conversation** or attached **documents** for the agent to use.
+- till now focuses **on how things** needs to be done now - **what to build and which information should guide the work**.
+  - People built context through **conversation** or attached **documents** for the agent to use.
 - Neither approach guaranteed that the agent had the right context.
-  - Conversations could grow long, **making important details harder to retrieve**, especially **when information is lost in the middle**.
-  - Attached documents could be stale, irrelevant or contradictory.
-  - When context exceeded the available budget, the harness or coding agent would apply a loosy compression or compaction or prune it and lose a constraint.
-- These conditions increased the risk of missed requirements, conflicting decisions and confident but incorrect output.
-  - Context poisoning puts an error into the context and later steps build on it.
-  - Context distraction pushes the agent to repeat past behaviour instead of reasoning about the current task.
+  - lots or problems were identified
+    - **information is lost in the middle**.
+    - When context exceeded the available budget, the harness or coding agent would apply a loosy compression or compaction or prune it and lose a constraint.
+    - Context poisoning puts an error into the context and later steps build on it.
+    - Context distraction pushes the agent to repeat past behaviour instead of reasoning about the current task.
   - Context confusion lets irrelevant tools or documents pull the model toward the wrong instruction.
-  - **Production issues two way navigation.**
-  - **Context clash leaves it choosing between contradictory assumptions** (the **graph can flag claim pairs with matching subjects and scope, overlapping validity periods and incompatible outcomes**; a reviewer can confirm a `CONTRADICTS` relationship against the approved source).
-- Now the real power of this approach in the way it is used now is
+    - **Context clash leaves it choosing between contradictory assumptions** (the **graph can flag claim pairs with matching subjects and scope, overlapping validity periods and incompatible outcomes**; a reviewer can confirm a `CONTRADICTS` relationship against the approved source).
+- Now the real power of this approach:
   - simplicity
   - easy to review.
   - completeness
