@@ -81,8 +81,7 @@ flowchart LR
 
 - Meta-prompting **means using a prompt to create or guide other prompts** ([IBM, 2026](https://www.ibm.com/think/topics/meta-prompting)).
 - A developer could turn an idea in the morning and by afternoon you had something to demo to your manager. dangerous part about this is that you dont require to know to write a single line of code but you can still create a skill and enable user invocable that is run with a slash command.
-- A demo and detailed prompt could create false assurance: a later user might assume broader testing than had actually taken place. This resembles **automation bias** - **where people make errors by relying on an imperfect automated aid** ([Parasuraman and Manzey, 2010](https://doi.org/10.1177/0018720810376055)). **More precisely,** People may mistake a **popular**, **widely reused prompt** for one that has been **thoroughly tested**.
-  - A flawed harness + loop engineered step without proper controls could add layers on top of layers of stochasticity and reduce reliability. One way to see it is 10 repetition of 95% reliabile action would result in 60% reliability without proper controls in place.
+- A flawed harness + loop engineered step without proper controls could add layers on top of layers of stochasticity and reduce reliability. One way to see it is 10 repetition of 95% reliabile action would result in 60% reliability without proper controls in place.
 - Scaling this safely required treating generated prompts as drafts.
 - Finally if you want to test it out - Instead of writing each prompt by hand, people described a requirement to an agent or created one from **meeting recording/transcript** and asked it to draft a prompt for Copilot.
   - Some even asked for creating workflows using **principles of harness engineering** or **loop engineering**.
@@ -101,7 +100,8 @@ flowchart LR
   - Context poisoning puts an error into the context and later steps build on it.
   - Context distraction pushes the agent to repeat past behaviour instead of reasoning about the current task.
   - Context confusion lets irrelevant tools or documents pull the model toward the wrong instruction.
-  - Context clash leaves it choosing between contradictory assumptions (the graph can flag claim pairs with matching subjects and scope, overlapping validity periods and incompatible outcomes; a reviewer can confirm a `CONTRADICTS` relationship against the approved source).
+  - **Production issues two way navigation.**
+  - **Context clash leaves it choosing between contradictory assumptions** (the **graph can flag claim pairs with matching subjects and scope, overlapping validity periods and incompatible outcomes**; a reviewer can confirm a `CONTRADICTS` relationship against the approved source).
 - Now the real power of this approach in the way it is used now is
   - simplicity
   - easy to review.
