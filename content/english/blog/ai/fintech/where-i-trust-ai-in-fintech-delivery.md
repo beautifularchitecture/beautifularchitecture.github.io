@@ -43,8 +43,8 @@ flowchart LR
 
 - When the first coding models reached us, there was a lot of emphasis on adopting use of AI.
 - Many companies **tokenmaxxing** became the **metric**.
-  - Tokenmaxxing means **treating** the **number of AI tokens** a person or team consumes as **evidence of adoption and productivity**. Practice of **incentivising employees** to **maximise AI token usage**, often through usage leaderboards ([IBM, 2026](https://www.ibm.com/think/topics/tokenmaxxing)).
-  - LeadDev compares token usage to lines of code: both are easy to count and can look like progress, but both are disconnected. ([LeadDev, 2026](https://leaddev.com/ai/tokenmaxxing-and-the-search-for-ai-metrics-that-matter)).
+  - Tokenmaxxing means **treating** the **number of AI tokens** a person or team consumes as **evidence of adoption and productivity**. 
+  - taking measurable properties like lines of both are easy to count and can look like progress, but both are disconnected. 
 - In our company the approach was more positive.
   - We encouraged people to use AI on real work.
   - There were no leaderboards and no pressure to burn tokens for their own sake.
