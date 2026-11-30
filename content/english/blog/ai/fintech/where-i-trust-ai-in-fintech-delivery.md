@@ -50,7 +50,7 @@ flowchart LR
   - There were no leaderboards and no pressure to burn tokens for their own sake.
 - This was the era when vibe coding became the thing of the day.
   - In the beginning that worked quite well.
-  - People used the model as a fast typewriter and a search tool that answered in prose.
+  - People were very **skeptical** about the tool. used the model as a fast typewriter and a search tool that answered in prose.
 - Then confidence on tools grew.
   - Developers wanted to finish faster.
   - They produced code and documents they never fully understood.
