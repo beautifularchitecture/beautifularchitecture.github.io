@@ -72,13 +72,6 @@ Author in **`core/`** (harness-neutral source). Regenerate per-harness distribut
 - Stage filename stem must equal frontmatter `slug`. [`aidlc-graph compile`](https://github.com/awslabs/aidlc-workflows/blob/main/core/tools/aidlc-graph.ts) rejects mismatches, duplicate slugs, multiple producers of same consumed artifact (names files/consumer).
 - Sensor filename/id consistency is compile-time enforced ([sensor discovery regex](https://github.com/awslabs/aidlc-workflows/blob/main/core/tools/aidlc-graph.ts)).
 - Duplicate scope/agent names are loader errors naming both files. Filename↔name drift is reported by `/aidlc --doctor` as advisory.
-- **One owner per invariant.** Each workflow invariant — approval, stage transition, artifact presence, plan fingerprint — is enforced in exactly one place. If the same check lives in a stage's `## Steps` prose, in a sensor, and in a hook, you have duplicated logic, and the copies will drift. Pick the owner:
-  - **Approval** → the stage's `reviewer` / `review_artifact` frontmatter, compiled into the gate transaction.
-  - **Transition** → the engine's `next` → `report` directive sequence; one emit path per checkbox move.
-  - **Presence** → `consumes[].required` resolved against `produces` at compile time.
-  - **Plan fingerprint** → the single transactional hash recorded when a plan is approved.
-  
-  The same *check* may appear at multiple boundaries (a sensor verifies shape, a gate verifies presence), but the *invariant* has one owner. Duplicate a check only when the boundaries are genuinely different; otherwise move it to the one place and reference it everywhere else.
 
 ### Build Model: Author in `core/`, Regenerate
 
@@ -880,7 +873,6 @@ The same holds when you author by hand: editing `team.md` mid-workflow reaches t
 - If a check is deterministic, prefer a sensor over a prose rule.
 - Use `project.md` for one-off constraints, `team.md` for cross-project practice.
 - Be explicit about "never" vs "avoid" and about conflict resolution.
-- One owner per rule; avoid unintentional duplication.
 
 ## Sensors
 
@@ -893,10 +885,11 @@ A sensor manifest is a Markdown file with YAML frontmatter under [`core/sensors/
 Three properties define the runtime behavior:
 
 - **`fire_on: write` runs after matching edits.** After a Write or Edit, the `PostToolUse` hook dispatches each imported sensor whose `matches` pattern matches the changed path. If `fire_on` is omitted, it defaults to `write`.
-- **`fire_on: gate` runs during the approval flow.** Before `gate-start` opens the gate transaction, the state tool dispatches each imported gate sensor for existing declared deliverables that match its `matches` pattern. Most gate sensors run once per matching deliverable path. `upstream-coverage` and `claim-sources` inspect the stage output as a whole and run once per output folder. When Construction autonomy lets the engine approve a gate, the engine runs only blocking sensors because no person is waiting to review advisory findings.
+- **`fire_on: gate` runs during the approval flow.** Before `gate-start` opens the gate transaction, the state tool dispatches each imported gate sensor for existing declared deliverables that match its `matches` pattern. Most gate sensors run once per matching deliverable path. `upstream-coverage` and `claim-sources` inspect the stage output as a whole and run once per output folder. At Reverse Engineering, whose files repeat in every repository's code knowledge base folder, `required-sections` and `upstream-coverage` fire once for the stage over every repository's files, and a failing file is named with its repository (`service-007/dependencies.md`). When Construction autonomy lets the engine approve a gate, the engine runs only blocking sensors because no person is waiting to review advisory findings.
+- **Advisory gate checks run once before the gate, too.** On the first hand-off of the attempt — the review request, or the report that opens the gate when no review took them first — the advisory gate checks fire on those documents. A finding comes back to the agent as its step, naming the finding and the same command; the agent fixes what is its own and reruns the check. So the review sees the tidied documents, and the gate, which fires every check again, names only what is left. Blocking checks run only at the gate.
 - **Severity determines whether a gate can open.** An `advisory` result is recorded but does not block the gate. A `blocking` gate sensor requires a verified pass. Findings, unavailable tools, script or dispatcher errors, malformed verdicts, and timeouts prevent the gate from opening. A human can choose a logged override; an override is not a bare flag and autonomous mode does not allow it. In this release, blocking applies only to gate-fired sensors. A write-fired sensor may declare `blocking`, but its result remains advisory.
 
-The intent's `audit/` shards record sensor lifecycle events: **`SENSOR_FIRED`** when dispatch starts, followed by **`SENSOR_PASSED`** when the check passes or **`SENSOR_FAILED`** when it reports findings. A failed event links to a detail file under `<record>/.aidlc-engine/sensors/<stage-slug>/`. The detail file records the specific finding, such as missing headings, an unreferenced upstream artifact, or a lint error.
+The intent's `audit/` shards record sensor lifecycle events: **`SENSOR_FIRED`** when dispatch starts, followed by **`SENSOR_PASSED`** when the check clears, **`SENSOR_FAILED`** when it reports findings, or **`SENSOR_COULD_NOT_RUN`** when the worker crashes or cannot start. A failed event links to a detail file under `<record>/.aidlc-engine/sensors/<stage-slug>/`. The detail file records the specific finding, such as missing headings, an unreferenced upstream artifact, or a lint error. The [Sensors chapter](https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/06-sensors.md) and the [Sensor System reference](https://github.com/awslabs/aidlc-workflows/blob/main/docs/reference/07-sensor-system.md) are the normative source for these event names and their notes.
 
 ### The six sensors that ship
 
@@ -905,9 +898,9 @@ Six manifests ship under `sensors/`, each prefixed `aidlc-`:
 | Manifest | Dispatch | Checks |
 |---|---|---|
 | [`aidlc-claim-sources.md`](https://github.com/awslabs/aidlc-workflows/blob/main/core/sensors/aidlc-claim-sources.md) | Gate | Every Intent Capture claim carries a resolvable source tag; registered description, scope, and memory values match authoritative inputs; retained assumptions exactly match explicit human confirmation |
-| [`aidlc-required-sections.md`](https://github.com/awslabs/aidlc-workflows/blob/main/core/sensors/aidlc-required-sections.md) | Gate | The output carries the required H2 headings — a generic content-shape check. Timestamp run records (`*-timestamp.md`) always pass |
+| [`aidlc-required-sections.md`](https://github.com/awslabs/aidlc-workflows/blob/main/core/sensors/aidlc-required-sections.md) | Gate | The output carries the `##` headings of its template, when a team template applies (hand-authored or shipped by a plugin — the team's own file wins); with no template nothing is required, and a template aimed at a questions or timestamp marker is ignored with a config warning. A failure names the missing headings in one sentence. Also requires the fenced `units:` edge block in `unit-of-work-dependency.md` to be present, well-formed and cycle-free |
 | [`aidlc-upstream-coverage.md`](https://github.com/awslabs/aidlc-workflows/blob/main/core/sensors/aidlc-upstream-coverage.md) | Gate | The stage's deliverables (evaluated as a set) reference each upstream artifact the stage declares it requires (`required: true`) or marks `cited: true`, by slug, wikilink, or the producing stage's directory path |
-| [`aidlc-traceability.md`](https://github.com/awslabs/aidlc-workflows/blob/main/core/sensors/aidlc-traceability.md) | Write: `**/traceability.json` | Validates stable upstream IDs, statuses, deterministic targets, and derived business-rule orphans |
+| [`aidlc-traceability.md`](https://github.com/awslabs/aidlc-workflows/blob/main/core/sensors/aidlc-traceability.md) | Gate: `**/traceability.json` | Validates stable upstream IDs, statuses, deterministic targets, and derived business-rule orphans |
 | [`aidlc-linter.md`](https://github.com/awslabs/aidlc-workflows/blob/main/core/sensors/aidlc-linter.md) | Write: `.ts` / `.js` | Wraps your configured linter (ESLint by default) |
 | [`aidlc-type-check.md`](https://github.com/awslabs/aidlc-workflows/blob/main/core/sensors/aidlc-type-check.md) | Write: `.ts` / `.tsx` | Wraps your configured type-checker (`tsc` by default) |
 
@@ -1025,7 +1018,7 @@ $ aidlc engine sensor fire no-tbd --stage glossary-capture --output-path aidlc/s
 {"fire_id":"cd665332","sensor_id":"no-tbd","stage":"glossary-capture","output_path":".../glossary.md","result":"failed","detail_path":"aidlc/spaces/default/intents/.aidlc-engine/sensors/glossary-capture/no-tbd-cd665332.md"}
 ```
 
-The detail file lists the finding the worker printed, and the audit shard gets a `SENSOR_FAILED` row naming the fire id, sensor id, stage slug, output path, detail path, and findings count. After the line is fixed, the next fire reports `"result":"passed"` and the earlier detail file is removed. A worker that exits non-zero is recorded as a pass with a note such as `"note":"script-error: exit-1"`, so check that note when a new sensor never fails.
+The detail file lists the finding the worker printed, and the audit shard gets a `SENSOR_FAILED` row naming the fire id, sensor id, stage slug, output path, detail path, and findings count. After the line is fixed, the next fire reports `"result":"passed"` and the earlier detail file is removed. A worker that exits **127** is recorded as a pass noted `tool-unavailable`; any other non-zero exit, a worker that cannot start, or output with no boolean `pass` is recorded as `SENSOR_COULD_NOT_RUN` with a `script-error` note — never as a pass — so a crashing sensor never masquerades as a clean file. Check that note when a new sensor never fails. The exact mapping is in the [Sensor System reference](https://github.com/awslabs/aidlc-workflows/blob/main/docs/reference/07-sensor-system.md).
 
 ### Judgment calls: `fire_on`, `matches`, and `default_severity`
 
@@ -1033,7 +1026,7 @@ Most manifest fields are mechanical. Three fields require an authoring decision.
 
 **`fire_on` — when should the check run?** Use `write` for incremental checks after matching file edits. Use `gate` for checks that need declared deliverables at the approval gate. Gate sensors run against existing deliverables that match `matches`; `upstream-coverage` and `claim-sources` inspect the stage output folder as a whole. If omitted, `fire_on` defaults to `write`.
 
-**`matches` — which paths should the check analyze?** For `fire_on: write`, the hook dispatches only when the changed path matches the glob; without `matches`, a write sensor does not fire. For `fire_on: gate`, the state tool applies the glob to existing declared deliverables and dispatches only for matching paths; without `matches`, every declared deliverable matches. The shipped code-quality sensors match code files, while the document sensors match artifact files. Choose the narrowest glob that includes every file shape the check needs. An empty `matches: ""` is rejected at parse time.
+**`matches` — which paths should the check analyze?** For `fire_on: write`, the hook dispatches only when the changed path matches the glob; without `matches`, a write sensor does not fire. For `fire_on: gate`, the state tool applies the glob to existing declared deliverables and dispatches only for matching paths; without `matches`, every declared deliverable matches. The shipped code-quality sensors match code files, while the document sensors match artifact files. Choose the narrowest glob that includes every file shape the check needs. An empty `matches: ""` is dropped at parse time, so it acts exactly like an omitted glob: a write sensor does not fire, and every declared deliverable matches at a gate.
 
 **`default_severity` — record or block?** `advisory` records the result and allows the gate to continue. `blocking` requires a verified pass for a gate-fired sensor. Findings, unavailable evaluation, malformed output, or timeout prevent gate entry. A human can fix the finding or choose `Override blocking sensors` in the logged prompt, then retry with the required flag and exact `--user-input`. Autonomous mode does not allow overrides. The schema accepts `blocking` on a write-fired sensor, but write-fired results remain advisory in this release.
 
@@ -1048,7 +1041,6 @@ The **learning loop** is AI-DLC's workflow for capturing a correction or useful 
 - **Least blocking** — start advisory; promote to blocking only when correctness is non-negotiable.
 - **Scoped binding** — import a sensor only on stages that produce files it can check; use `matches` to filter those files.
 - **Idempotent** — safe to run multiple times.
-- **One owner** — don't duplicate the same invariant in a sensor and a hook.
 
 Filename/id consistency is a compile-time hard error. An unknown sensor ref in a stage fails validation. Invalid `kind`, `fire_on`, or `default_severity` values are rejected with the file and allowed values.
 
@@ -1298,14 +1290,14 @@ The seven `SWARM_*` audit events (six from the referee, plus `SWARM_SOURCE_MERGE
 
 ## Porting to a New Harness
 
-AI-DLC ships from **one core, many harnesses** — today Claude Code, Kiro CLI, Kiro IDE, Codex CLI, Cursor, opencode, and GitHub Copilot, and the set is open. The hand-authored source is a harness-neutral `core/` plus a thin `harness/<name>/` surface per CLI; the packager (`scripts/package.ts`) materializes each ignored local Bun copy tree under `dist/<harness>/` and its native counterpart under `dist-release/<harness>/`. Adding another harness normally requires one directory and one manifest row. The engine, methodology, projection ownership, and harness-directory/rules resolution need no `core/` edits. Two harness-specific additions may still be needed: a `--doctor` check for that host's install surfaces (Step 2) and tool-binding subsections in the protocol modules (Step 4).
+AI-DLC ships from **one core, many harnesses** — today Claude Code, Kiro CLI, Kiro IDE, Codex CLI, Cursor, opencode, and GitHub Copilot, and the set is open. The hand-authored source is a harness-neutral `core/` plus a thin `harness/<name>/` surface per CLI; the packager (`scripts/package.ts`) materializes each ignored local Bun copy tree under `dist/<harness>/` and its native counterpart under `dist-release/<harness>/`. Adding another harness is **one directory and one manifest row** for the packager, and the methodology, projection ownership, and harness-directory/rules resolution take no `core/` edits. The engine still knows each harness by name, so a port **also adds its name in `core/`**: start with `ModelHarness` (`core/tools/aidlc-model-policy.ts`), then fill each place `bun run typecheck` names, such as the `HARNESS_CLI` probe row in `core/tools/aidlc-config-diagnostics.ts`. Some lists name harnesses where typecheck cannot see them, so search `core/` and `scripts/` for an existing harness id and directory and add yours beside them — `aidlc config` refuses a name missing from `modelHarness` (`core/tools/aidlc-init.ts`), the `harness.json` reader refuses one missing from its `distribution` check (`aidlc-config-diagnostics.ts`), doctor picks its checks by harness directory or name (Step 2), and `HOST_LABELS` (`core/tools/aidlc-runtime-paths.ts`) keys the directive-too-large error. Two more additions apply where the host needs them: a `--doctor` arm for that host's install surfaces (Step 2) and tool-binding subsections in the protocol modules (Step 4). The [Porting guide](https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/09-porting-to-a-new-harness.md) is the normative source.
 
 > Three senses of "harness" in this repo: **`harness/`** (top-level — the per-CLI distribution surfaces this section is about), **`docs/harness-engineering/`** (this guide), and **`tests/harness/`** (the test-suite helper library). Unrelated; only the first is a distribution.
 
 ### The shape
 
 ```text
-core/                      # harness-neutral source — not edited to add a harness (save the optional --doctor arm)
+core/                      # harness-neutral source — a port adds its harness name where core lists each harness (see above)
 harness/
   claude/  manifest.ts · skills/aidlc/ · onboarding.fills.ts · settings.json
   kiro/    manifest.ts · skills/aidlc/ · agents/*.json · hooks/aidlc-kiro-adapter.ts · settings/cli.json · onboarding.fills.ts
@@ -1358,7 +1350,7 @@ Create `harness/<name>/manifest.ts` exporting a `HarnessManifest` (`scripts/mani
 | `emit` | The optional plugin (Step 3), `null` for harnesses that need none. |
 | `plugin` (optional) | The host plugin manifest directory and delivery kind. Omitting it derives `<harnessDir>-plugin` plus store delivery; set `kind: "kiro"` for a folder-drop host, and `marketplaceDir` when the host stores its catalogue somewhere other than the manifest directory. |
 
-Claude's manifest is the minimal reference (no rename, no emit); Kiro's adds a rename + `harnessFiles` (agent JSONs and adapter) plus split root/native onboarding; Codex demonstrates native-only root integration and imperative emission. The packager writes `tools/data/harness.json`, `aidlc-stamp.json`, and `aidlc-projection.json` from these fields.
+Claude's manifest is the minimal reference (no rename, no emit); Kiro's adds a rename + `harnessFiles` (agent JSONs and adapter) plus split root/native onboarding; Codex demonstrates native-only root integration and imperative emission. The packager writes `tools/data/harness.json`, `aidlc-stamp.json`, and `aidlc-projection.json` from these fields. A host that needs more declares it with the remaining optional fields — `cliFirst`, `newChatStep`, `hostShell`, `questionOptions` and `hookCommandSuffix` — documented field by field in the [Porting guide](https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/09-porting-to-a-new-harness.md).
 
 ### Step 2 — the hook adapter (the per-harness shim)
 
@@ -1368,7 +1360,7 @@ Wire the adapter to the harness's events the harness's own way: Kiro registers t
 
 Six hooks are flow-altering and need their control channels forwarded, not just piped. The Stop hook answers with `{"decision":"block"}` on stdout; `aidlc-deliver-stage-rules` rewrites the delegated prompt; and the PreToolUse reviewer-scope, review-freeze, plan-approval, and state-transition guards answer with exit 2 + a reason on stderr (the tool call must be refused when the adapter relays that exit code). If the new harness cannot hard-block a tool call from its pre-tool seam, leave the reviewer-scope and review-freeze registrations out and document the gap rather than wiring dead hooks — the prose bounds still govern there.
 
-> **The one sanctioned `core/` edit: the doctor arm.** `/aidlc --doctor` health-checks an installed tree, and a new harness adds a per-harness arm there for its own install surfaces (adapter + wiring files present, any binary-version floor). This is deliberate per-harness *logic*, not data — a version check spawns the CLI and compares semver, which no manifest row can express — so it is the blessed exception to "zero `core/` edits". It degrades gracefully: a harness with no arm simply gets the generic checks.
+> **The doctor arm.** `/aidlc --doctor` (`core/tools/aidlc-utility.ts`) health-checks an installed tree, and a new harness adds per-harness arms in `collectDoctorReport` for the install surfaces the existing arms do not check (adapter + wiring files present, native command trust). This is deliberate per-harness *logic*, not data, so it is **one of the places in `core/` a port adds its name**, not the only one. The arms are picked by harness directory and, in places, by harness name. A tree with no arm of its own inherits another tree's file checks and, on a native install, a native command-trust row that fails, so doctor reports problems the host never had. The CLI version floor is the separate `HARNESS_CLI` row, not an arm.
 
 ### Step 3 — `emit.ts` (the imperative 20%, only if needed)
 
@@ -1394,7 +1386,9 @@ Run `bun scripts/package.ts <name>` to materialize both local channels, `--check
 
 ### Principles
 
-- **No core edits** — only `harness/<name>/` (plus the one sanctioned doctor arm and the binding subsections).
+*This checklist is the author's summary of the [Porting guide](https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/09-porting-to-a-new-harness.md), not a separate AI-DLC contract.*
+
+- **Name in `core/`, logic in `harness/`** — a port adds its harness name where `core/` lists each harness (the `ModelHarness` and `HARNESS_CLI` rows, the `distribution` check, the doctor arms, `HOST_LABELS`) and keeps host-specific adaptation in `harness/<name>/`. The binding subsections in the protocol modules are the other authored `core/` addition.
 - **Thin surface** — adaptation only; logic stays in core, byte-shared apart from the explicit token projection.
 - **Deterministic** — byte-stable emissions, enforced by `--check`.
 - **Follow references** — mirror the closest existing harness.
@@ -1454,7 +1448,11 @@ test-pro/
       "scopes": "scopes/",            // NEW scope identities
       "knowledge": "knowledge/",      // methodology knowledge for agents
       "sensors": "sensors/",          // sensor manifests
-      "tools": "tools/"               // runnable sensor + doctor scripts
+      "tools": "tools/",              // runnable sensor, doctor, and command scripts
+      "memory": "memory/"             // house rules (rules.md, phases/) + section templates
+    },
+    "commands": {                     // optional: commands people run as `aidlc <name>`
+      "test-pro-report": { "script": "tools/test-pro-report.ts", "description": "Print the coverage report" }
     }
   }
 }
@@ -1462,7 +1460,7 @@ test-pro/
 
 `contributes` declares conventional plugin subtrees. Configurable routing is not implemented, so every declared value must use the canonical path shown above; the validator, builder, and composition test reject alternatives such as `"stages": "custom-stages/"`. `overlays` is special: its canonical directory is `contributions/`, whose files are consumed by the merge rather than copied as a primitive subtree. Keep tests and fixtures in the plugin's top-level `tests/` directory. Composition excludes test fixtures from installed `tools/` files and reports misplaced test payloads.
 
-Ship only the keys your plugin uses. `test-pro` ships a support agent, a plugin scope, and per-agent methodology knowledge; it still reuses `aidlc-quality-agent` as the lead. **Memory projection remains deferred** — do not declare `contributes.memory` yet: the authoring tools reject it until the default-space method-seed merge ships. And there are **no number ranges**: stage numbers are display-only, so a plugin does not claim a number range in its manifest.
+Ship only the keys your plugin uses. `test-pro` ships a support agent, a plugin scope, and per-agent methodology knowledge; it still reuses `aidlc-quality-agent` as the lead. `contributes.memory` is live: it ships the plugin's house rules and section templates (see [Packaging the other primitives](#packaging-the-other-primitives)). And there are **no number ranges**: stage numbers are display-only, so a plugin does not claim a number range in its manifest.
 
 ### Add a new stage
 
@@ -1552,13 +1550,14 @@ A contribution under `contributions/agents/<agent>.md` targets a core persona in
 
 An engine reinstall copies the stock `dist/<harness>/` graph and core stage sources over the effective install. Plugin-namespaced files and contribution sidecars can survive that overlay while their graph entries and contribution merges disappear. Authors should make re-composition part of their upgrade instructions: run `/aidlc plugin sync` after every engine reinstall or upgrade (or start a new session on a host with the plugin compose hook). Composition is idempotent, so this restores the same effective surface without duplicating unchanged contributions. `/aidlc --doctor` reports a broken state as **Composed plugin surface**, failing closed when an enabled plugin's sidecar is unreadable or malformed, a recorded target stage no longer exists, or a recorded contribution is absent or changed.
 
-Re-composing a newer version of your plugin takes your newer stages, scopes, agents, knowledge, sensors, and tools wherever the installed copy is still the one your plugin installed. Compose proves that with `tools/data/plugin-owned-<key>.json`, the same hash-proven record `plugin sync` writes. A copy the person changed stays as it is; the drops log names the file and the step. Structural additions (`adds.*`) your new version no longer declares are not removed by compose alone; `plugin sync` strips them before it re-composes.
+Re-composing a newer version of your plugin takes your newer stages, scopes, agents, knowledge, sensors, and tools wherever the installed copy is still the one your plugin installed. Compose proves that with `tools/data/plugin-owned-<key>.json`, the same hash-proven record `plugin sync` writes. A copy the person changed stays as it is; the drops log names the file and the step. Structural additions (`adds.*`) your new version no longer declares are not removed by compose alone; `plugin sync` strips them before it re-composes. `plugin sync --prune-missing` is stricter still: it requires a proved full inventory and removes anything it cannot account for.
 
 ### Packaging the other primitives
 
 - **Agents.** Drop `agents/<plugin>-<role>-agent.md` with `plugin:` set. The plugin prefix replaces core's `aidlc-` filename prefix, and the filename stem must equal frontmatter `name` (e.g. `agents/test-pro-metrics-agent.md` has `name: test-pro-metrics-agent`). It is discovered automatically after compose, and your plugin's stages may name it as `lead_agent`/`support_agents`. OpenCode composition also creates the native `.opencode/agents/` subagent twin and denies nested `task` delegation.
 - **Sensors.** Ship the manifest `sensors/aidlc-<id>.md` **and** its script under `tools/`; the manifest declares the sensor and the script implements its check. The manifest must be directly under `sensors/` and its basename must match `aidlc-<id>.md`. Composition rejects a misnamed or nested manifest and reports the problem through `/aidlc --doctor`; it will not silently install a sensor that cannot be discovered. Bind the sensor to your own stages via `sensors:`, or to a core stage via a contribution's `adds.sensors`.
-- **Method/rules.** *(⏳ deferred.)* A future `contributes.memory` surface will merge `memory/phases/<phase>.md` and `memory/{org,team,project}.md` into the default-space method seed. Do **not** ship a `rules/` dir — that path is no longer read.
+- **Method/rules.** Ship practice rules in words as `memory/rules.md` (every stage) and `memory/phases/<phase>.md` (one phase), and set `"aidlc": {"rulesLevel": "team"}` (or `org`, `project`) for the rule file `rules.md` lands in. Plugin sync writes each as one section your plugin owns at the end of that file in every space, your headings one level down; a person can move them with `/aidlc plugin select --rules-level <plugin>=<level>`. Write no `## Guard Policy` and no setting line (`Mode:`, `Methodology:`, `Ordering:`): validate refuses them, since a plugin ships rules, never locks. Do **not** ship a `rules/` dir — that path is no longer read. See [Rules and the Loop](https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/05-rules-and-the-loop.md) and [The Plugin Mechanism](https://github.com/awslabs/aidlc-workflows/blob/main/docs/reference/18-plugin-mechanism.md).
+- **Section policy.** Ship `memory/templates/<artifact>.md` — one flat lowercase file per artifact, its `##` headings the sections the artifact must carry. Plugin sync writes it whole into every space's `memory/templates/`, where the `required-sections` sensor requires those headings at the gate (emoji-insensitive, advisory) and the stage protocol has the agent fill the same file as the skeleton, so the produced shape and the checked shape cannot drift. A team's own file at the same path wins — kept, never overwritten, and turning the plugin off removes only your plugin's own byte-proven files.
 - **Knowledge.** Ship per-agent **methodology** knowledge under `knowledge/<agent-slug>/`, projected into the framework-shipped `<harness>/knowledge/` tree and loaded when that agent leads or supports a stage. **Domain/team knowledge** (`aidlc/spaces/<space>/knowledge/`) is empty-at-bootstrap user runtime state — a plugin does not ship it.
 - **Scopes.** A scope's **identity** is one file you ship under `scopes/<plugin>-<name>.md`. The plugin prefix replaces core's `aidlc-` filename prefix, and the filename stem must equal frontmatter `name` (e.g. `scopes/test-pro-validation.md` has `name: test-pro-validation`). Set `freeform_default: true` to nominate the scope as the fallback when the core `classic` default is disabled; at most one enabled scope across the selected core/plugin set may claim it.
 
@@ -1587,6 +1586,10 @@ console.log(JSON.stringify({
 
 Omit `severity` for the default `error` behavior; use `advisory` for a visible finding that must not fail doctor. Keep the script read-only and dependency-free.
 
+#### Ship a command
+
+A plugin with a tool people run on demand (a report, a dashboard, a generator) names it in `aidlc.commands`, each name mapped to one `.ts` script directly in its `tools/` and a one-line description (see the manifest block above). People then run it like AI-DLC's own commands: `aidlc test-pro-report` in a terminal, `/aidlc test-pro-report` in the chat (`$aidlc test-pro-report` in Codex), and your stage prose names it the same way, `{{INVOKE}} test-pro-report`. AI-DLC starts the script with its own runtime — Bun on a copy install, the `aidlc` binary on a native one — with no shell in between, and sets `AIDLC_PROJECT_DIR`, `AIDLC_HARNESS_DIR`, and `AIDLC_PLUGIN_NAME`. Names are lowercase letters, digits and `-`, start with a letter, are at most 40 characters, and must be prefixed with the plugin name; `aidlc plugin validate` refuses a name AI-DLC's own commands use. A bad entry (a bad name, a script outside `tools/` or missing, no `contributes.tools`, or an unknown key) fails validate and build. See [Authoring a Plugin](https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/10-authoring-a-plugin.md).
+
 ### Distribution and install
 
 The shipped builder emits your plugin as **a real host plugin** for one harness at a time, including `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, Copilot's `.plugin/plugin.json`, and Kiro's folder projection:
@@ -1595,7 +1598,7 @@ The shipped builder emits your plugin as **a real host plugin** for one harness 
 bun <tools-dir>/aidlc-plugin-build.ts <plugin-root> <harness> [outDir]
 ```
 
-The default output is `<plugin-root>/dist/<harness>/`. The repository packager uses the same emitter to build first-party `dist/plugins/<name>/<harness>/` trees, so its byte-parity guard also guards external builds. Publish the output to a git repo with semver tags and a `marketplace.json`; teams then install through the host's native commands. Give each plugin repository a distinct marketplace name. Set it with `aidlc.marketplace`, or omit the field to use the plugin name. The names `aidlc` and names beginning `aidlc-` are reserved for the framework catalogue.
+The default output is `<plugin-root>/dist/<harness>/`, except that the two Kiro names keep their folder names: `kiro` (Kiro IDE and Kiro CLI v3) builds `dist/kiro-ide/`, and `kiro-v2` (Kiro CLI (V2)) builds `dist/kiro/`. The repository packager uses the same emitter to build first-party `dist/plugins/<name>/<harness>/` trees, so its byte-parity guard also guards external builds. Publish the output to a git repo with semver tags and a `marketplace.json`; teams then install through the host's native commands. Give each plugin repository a distinct marketplace name. Set it with `aidlc.marketplace`, or omit the field to use the plugin name. The names `aidlc` and names beginning `aidlc-` are reserved for the framework catalogue.
 
 **Claude / Codex (host store):**
 
@@ -1638,7 +1641,7 @@ AIDLC_PLUGIN_ROOT="<project>/.kiro/aidlc-plugins/<name>" AIDLC_PROJECT_DIR="<pro
 # open in Kiro IDE or kiro-cli chat → /aidlc
 ```
 
-> **Kiro note.** Use the `kiro-ide` projection for Kiro IDE 1.x or Kiro CLI v3. Its folder-drop includes a `version: "v1"` `.kiro/hooks/aidlc-<plugin>-compose.json` SessionStart registration that runs `aidlc engine plugin sync` from the workspace root, or the plugin's cross-platform Bun launcher when `aidlc` is unavailable. The `kiro` projection emits no hook registration, so run one of the explicit composer commands above.
+> **Kiro note.** Use the Kiro projection built with **`kiro`** (in its `kiro-ide/` folder) for Kiro IDE 1.x or Kiro CLI v3. Its folder-drop includes a `version: "v1"` `.kiro/hooks/aidlc-<plugin>-compose.json` SessionStart registration that runs `aidlc engine plugin sync` from the workspace root, or the plugin's cross-platform Bun launcher when `aidlc` is unavailable. The Kiro CLI (V2) projection built with **`kiro-v2`** (in its `kiro/` folder) emits no hook registration, so run one of the explicit composer commands above. See [Authoring a Plugin](https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/10-authoring-a-plugin.md).
 
 **Trust is host-native** — you don't build anything: Claude (org admin sets `strictKnownMarketplaces`, managed, unoverridable), Codex (one-time trust prompt per plugin, content-hash-pinned), Kiro (n/a, folder-drop, no host gate).
 
@@ -1709,7 +1712,6 @@ bash tests/run-tests.sh --integration --filter "plugin-<name>"
 - **Edit source, never dist** — Work in `core/`, `harness/`, `plugins/`. Regenerate with `bun scripts/package.ts`; verify `--check`.
 - **Compile early** — After stage/scope/agent/sensor changes run `aidlc engine graph compile` (catches slug mismatches, duplicate producers, unknown refs).
 - **Start advisory** — New sensors `advisory` first; promote to `blocking` only when correctness is non-negotiable.
-- **One owner per rule/check** — Don't duplicate invariants across sensors/hooks.
 - **Choose the right bucket**: "Always do X" → **Rules** (memory). "Here's X context" → **Knowledge** (`aidlc/knowledge/`). "Verify X objectively" → **Sensor**.
 - **Scope membership on stages** — Set `scopes:` in stage frontmatter; it's auditable per stage.
 - **Doctor first** — `/aidlc --doctor` surfaces filename/name drift and common issues.
