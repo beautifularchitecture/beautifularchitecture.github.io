@@ -11,7 +11,22 @@ aliases = ['/blog/ai/aidlc/harness-engineering/']
 
 > Part of the AI-DLC series. [User Guide](https://github.com/awslabs/aidlc-workflows/tree/main/docs/guide/) → build with AI-DLC. **This guide** → reshape how AI-DLC behaves for your team. [Developer Reference](https://github.com/awslabs/aidlc-workflows/tree/main/docs/reference/) → change AI-DLC's code.
 
-AI-DLC is a spec-driven development factory that runs out of the box across Claude Code, Kiro CLI, Kiro IDE, Codex CLI, Cursor, opencode, and GitHub Copilot. It ships with 14 agents (11 domain experts, 2 reviewers, 1 composer), 33 stages, 11 scopes, plus rules and sensors.
+AI-DLC is a spec-driven development factory that runs out of the box across these harnesses:
+
+- Claude Code
+- Kiro CLI
+- Kiro IDE
+- Codex CLI
+- Cursor
+- opencode
+- GitHub Copilot
+
+It ships with:
+
+- 14 agents: 11 domain experts, 2 reviewers and 1 composer
+- 33 stages
+- 11 scopes
+- Rules and sensors
 
 This guide shows you how to **reshape AI-DLC for your team without writing code**. Change which stages run, add agents, tune scopes, teach standing rules, wire deterministic checks, add team knowledge, control Construction autonomy, port to a new harness, or author a plugin—all declaratively.
 
@@ -36,7 +51,13 @@ Stages name their lead agent. Agents never name stages. This keeps work and work
 
 ### How Work Flows
 
-- **Engine** ([`core/tools/aidlc-orchestrate.ts`](https://github.com/awslabs/aidlc-workflows/blob/main/core/tools/aidlc-orchestrate.ts)) — Deterministic. Reads `aidlc-state.md` and compiled `stage-graph.json`, picks next step, emits one typed directive. Subcommands: `next`, `continue` (internal), `report`, `park`, `team-board` (read-only), `wait` (bounded read-only).
+- **Engine** ([`core/tools/aidlc-orchestrate.ts`](https://github.com/awslabs/aidlc-workflows/blob/main/core/tools/aidlc-orchestrate.ts)) — Deterministic. Reads `aidlc-state.md` and compiled `stage-graph.json`, picks next step and emits one typed directive. Its subcommands are:
+  - `next`
+  - `continue` (internal)
+  - `report`
+  - `park`
+  - `team-board` (read-only)
+  - `wait` (bounded read-only)
 - **Conductor** ([`harness/claude/skills/aidlc/SKILL.md`](https://github.com/awslabs/aidlc-workflows/blob/main/harness/claude/skills/aidlc/SKILL.md), projected to `<harness-dir>/skills/aidlc/SKILL.md`) — Thin forwarding loop that executes each directive.
 
 **Routing lives in the engine.** Your stage files, scopes, and rules are the inputs that steer it—the conductor never decides the route.
@@ -182,7 +203,7 @@ The judgment-bearing fields:
 | `consumes[].cited` | Which optional inputs the output must cite when they exist | Is there an optional input that, whenever present, the output builds on? Mark `cited: true`; the `upstream-coverage` check then asks for its citation. |
 | `produces` | The artifacts this stage writes | These are the forward edges other stages discover. |
 | `lead_agent` / `support_agents` | Who runs the stage | One persona owns it; supporters add perspective. |
-| `mode` | Communication topology | `inline` (voices in the conductor's context), `subagent` (hub-and-spoke dispatch), `pipeline` (chain), or `mob` (mesh in bounded rounds). |
+| `mode` | Communication topology | Select `inline`, `subagent`, `pipeline` or `mob`. See the descriptions below. |
 | `for_each` | Whether it iterates | Names an artifact whose instances drive a once-per-instance run. |
 | `reviewer` / `review_artifact` | Independent quality review | If a reviewer is declared, name the one required Markdown output the review is about (the record is keyed to it and the gate names it); never rely on `produces` order. |
 
@@ -190,8 +211,14 @@ The calls that bite hardest:
 
 - **`consumes[].required` is scoped to the active plan, not global.** `required: true` means "if the producing stage runs in *this* workflow, this consume must be satisfied" — not "the producer always runs." Scopes deliberately skip upstream stages, so a flat global requirement would make those scopes structurally invalid. The stage body handles the absent-input case gracefully (prose like "if produced").
 - **`consumes[].conditional_on` captures the brownfield/greenfield split.** A consume marked `conditional_on: brownfield` is only required when the workflow is brownfield. For an unconditional consume, omit the field entirely — there is no `always` value.
-- **`mode` is the communication topology** — who talks to whom while the body runs. `inline` runs short stages in the conductor's own context with supporters as adopted voices; `subagent` delegates the lead to a fresh context (long stages like Construction code generation) and, when supporters are declared, dispatches each as a mutually-blind spoke; `pipeline` chains supporters in declared order, each seeing all upstream work; `mob` runs all supporters in parallel against the lead's draft with one bounded objection round. **WHO** participates is `support_agents`; **HOW** they participate is `mode`. `pipeline` and `mob` require non-empty `support_agents`.
-- **`for_each` names the iteration artifact.** The five Construction stages (`functional-design`, `nfr-requirements`, `nfr-design`, `infrastructure-design`, `code-generation`) run once per Unit and each declare `for_each: unit-of-work`; the other stages omit the field and run once. Aggregation is inferred from the graph, not declared.
+- **`mode` is the communication topology:** who talks to whom while the body runs.
+  - `inline` runs short stages in the conductor's own context with supporters as adopted voices.
+  - `subagent` delegates the lead to a fresh context (long stages like Construction code generation) and, when supporters are declared, dispatches each as a mutually-blind spoke.
+  - `pipeline` chains supporters in declared order, each seeing all upstream work.
+  - `mob` runs all supporters in parallel against the lead's draft with one bounded objection round.
+
+  The `support_agents` field determines **who** participates; `mode` determines **how** they work together. `pipeline` and `mob` require a non-empty `support_agents` list.
+- **`for_each` names the iteration artifact.** The five Construction stages listed below run once per Unit and declare `for_each: unit-of-work`; other stages omit the field and run once. Aggregation is inferred from the graph, not declared.
 - **`lead_agent` and `support_agents` validate against [`core/agents/*.md`](https://github.com/awslabs/aidlc-workflows/tree/main/core/agents).** There's no hardcoded list — adding an agent means dropping its file in that directory (see [§6](#6-adding-an-agent)).
 
 This is orientation, not the full contract. For the complete field table with types and constraints, see the Developer Reference's [Stage Definition](https://github.com/awslabs/aidlc-workflows/blob/main/docs/reference/15-stage-definition.md).
@@ -472,7 +499,11 @@ aidlc engine gen runners          # regenerate every runner dir
 aidlc engine gen runners --check  # CI drift guard
 ```
 
-The three **bootstrap initialization stages have no per-stage runner** because they have no standalone `--single` meaning. Use `/aidlc-init` for the initialization phase. With `--scope` and a description, it packages the engine's intent-create move; with `--scope` alone, it asks what the work is for; with only a description, it asks the engine for new work and shows the plan offer first.
+The three **bootstrap initialization stages have no per-stage runner** because they have no standalone `--single` meaning. Use `/aidlc-init` for the initialization phase. Its behavior depends on the arguments:
+
+- `--scope` and a description: packages the engine's intent-create move.
+- `--scope` alone: asks what the work is for.
+- A description alone: asks the engine for new work and shows the plan offer first.
 
 Runner skills carry no `hooks:` block because the deterministic spine (audit, sensors, runtime-graph compile and state validation) is registered project-wide in `settings.json`. The engine includes the conductor persona in the `run-stage` directive, so the runner does not load that persona itself. The runner body states what it does and the command it drives. Deleting all runner skills leaves every compiled stage runnable through `/aidlc --stage <slug> --single`; the stage file remains the definition.
 
@@ -497,7 +528,21 @@ Authoring the file and recompiling is data work — Markdown, YAML, JSON, no `.t
 
 ## Adding an Agent
 
-An **agent** is the *who* of the framework — a persona with a domain, a tool allowlist, and a tier. The 14 shipped agents comprise 11 domain experts (product, design, delivery, architecture, AWS platform, compliance, DevSecOps, development, quality, pipeline-deploy, operations), two review-only agents (`aidlc-product-lead-agent`, `aidlc-architecture-reviewer-agent`), and the adaptive-workflows composer (`aidlc-composer-agent`). When your team needs a domain the framework doesn't cover — a data-governance reviewer or a mobile specialist, say — add a persona by dropping a single Markdown file into [`core/agents/`](https://github.com/awslabs/aidlc-workflows/tree/main/core/agents). No TypeScript.
+An **agent** is the *who* of the framework — a persona with a domain, a tool allowlist, and a tier. The 14 shipped agents comprise these 11 domain experts:
+
+- Product
+- Design
+- Delivery
+- Architecture
+- AWS platform
+- Compliance
+- DevSecOps
+- Development
+- Quality
+- Pipeline-deploy
+- Operations
+
+Two agents are review-only (`aidlc-product-lead-agent` and `aidlc-architecture-reviewer-agent`), and the adaptive-workflows composer is `aidlc-composer-agent`. When your team needs a domain the framework doesn't cover — a data-governance reviewer or a mobile specialist, say — add a persona by dropping a single Markdown file into [`core/agents/`](https://github.com/awslabs/aidlc-workflows/tree/main/core/agents). No TypeScript.
 
 The one thing to internalize is the two-step truth: dropping the file makes the agent **visible**; wiring it into a stage makes it **active**. Both steps are required, or you get an agent that exists and never runs.
 
@@ -619,7 +664,21 @@ A genuinely new persona is a file you own; a new stage's `lead_agent` reference 
 
 A **scope** is the dial that decides *which* of the framework's 33 stages run for a given kind of work, and which sit out. A bugfix doesn't need market research or environment provisioning, but it still runs the deployment pipeline and execution stages; a regulated enterprise feature needs the full lifecycle. Rather than asking the user to hand-pick stages every time, AI-DLC ships **eleven named scopes** — each one a curated EXECUTE/SKIP verdict over the full stage set, paired with workflow defaults such as depth, test strategy, and an optional review ceiling. Pick the scope and the rest cascades.
 
-The eleven shipped scopes are `classic`, `enterprise`, `feature`, `mvp`, `poc`, `workshop`, `bugfix`, `refactor`, `security-patch`, `infra`, and `express`. The incremental scopes (`bugfix`, `refactor`, `security-patch`) and `poc`/`infra`/`express` never run `units-generation`, so they run Construction single-pass with nothing for the swarm to fan out across.
+AI-DLC ships with these eleven scopes:
+
+- `classic`
+- `enterprise`
+- `feature`
+- `mvp`
+- `poc`
+- `workshop`
+- `bugfix`
+- `refactor`
+- `security-patch`
+- `infra`
+- `express`
+
+The `bugfix`, `refactor`, `security-patch`, `poc`, `infra` and `express` scopes skip `units-generation`. Construction therefore runs single-pass under these scopes, with no Units for the swarm to work on in parallel.
 
 For a harness engineer, a scope is pure data, authored the same way every other primitive is — as a file. Adding or tuning a scope requires no TypeScript.
 
@@ -735,7 +794,18 @@ That separation is the same data-versus-code line the rest of this guide rests o
 
 Suppose your team wants a `hotfix` scope — leaner than `bugfix`, for the urgent production patch where you want a regression test and a deploy, nothing else. The change is a new scope file, a `scopes:` tag on each stage that should run, and regenerated local projections.
 
-1. **Drop `core/scopes/aidlc-hotfix.md`.** Copy `aidlc-bugfix.md` (the closest existing scope) and edit the frontmatter: set `name: hotfix`, pick `depth`, add `keywords` as hints the agent reads when proposing a plan for freeform text (`[hotfix, urgent]`), a `description` for the help text, `skeleton: on|off`, keep `existing_code: true` from `aidlc-bugfix.md` since a hotfix changes code that already exists, `freeform_default: true` only if this is the selected install's unique fallback nomination, `testStrategy` only if it should diverge from `depth`, and `review_cap` only if the scope should lower stage reviews. Write a short prose body explaining the intent. Set `sensors`, `learnings`, and `summary_confirmation` to `off` only for ceremonies the scope should omit; absent keys stay on.
+1. **Drop `core/scopes/aidlc-hotfix.md`.** Copy `aidlc-bugfix.md` (the closest existing scope) and edit the frontmatter:
+   - Set `name: hotfix` and pick `depth`.
+   - Add `keywords` as hints the agent reads when proposing a plan for freeform text, such as `[hotfix, urgent]`.
+   - Add a `description` for the help text.
+   - Set `skeleton: on|off`.
+   - Keep `existing_code: true` from `aidlc-bugfix.md` since a hotfix changes code that already exists.
+   - Set `freeform_default: true` only if this is the selected install's unique fallback nomination.
+   - Add `testStrategy` only if it should diverge from `depth`.
+   - Add `review_cap` only if the scope should lower stage reviews.
+   - Set `sensors`, `learnings`, or `summary_confirmation` to `off` only for ceremonies the scope should omit; absent keys stay on.
+
+   Write a short prose body explaining the intent.
 2. **Tag the stages that should run under `hotfix`.** In each stage you want `EXECUTE` (under `core/aidlc-common/stages/<phase>/`), add `hotfix` to its frontmatter `scopes:` list. A stage you don't tag is `SKIP` for the scope. The 3 initialization stages must include it (they always run).
 3. **Regenerate.** Run `bun scripts/package.ts` to rebuild the ignored harness projections, including `scope-grid.json` and the compiled scope table. Run `bun scripts/package.ts --check` to confirm two independent source-only builds are byte-identical.
 4. **Verify the scope resolves and is accepted.** Run `/aidlc --doctor`. Then confirm an init under the new scope produces a state file with the right `Scope:` line, and that it's accepted as an env default and as a mid-workflow `--scope` change.
@@ -1239,7 +1309,15 @@ flowchart LR
     REF --> MB["worktree merge"]
 ```
 
-**This parallel surface exists only for the scopes where `units-generation` runs** — `enterprise`, `feature`, `mvp`, `classic`, and `workshop`. The incremental scopes (`bugfix`, `refactor`, `security-patch`) and `poc`/`infra`/`express` never run `units-generation`, so they produce no edge block, carry no `bolt_dag`, and run Construction single-pass with nothing for the swarm to fan out across. Zero-Unit runs keep ordinary stage execution; on-demand approval preferences do not create a DAG or a swarm.
+**This parallel surface exists only for scopes where `units-generation` runs:**
+
+- `enterprise`
+- `feature`
+- `mvp`
+- `classic`
+- `workshop`
+
+The `bugfix`, `refactor`, `security-patch`, `poc`, `infra` and `express` scopes skip `units-generation`. They therefore produce no edge block, carry no `bolt_dag` and run Construction single-pass, with nothing for the swarm to work on in parallel. Zero-Unit runs keep ordinary stage execution; on-demand approval preferences do not create a DAG or a swarm.
 
 The harness lever here is indirect but real: **you shape what parallelises by shaping the dependency structure `units-generation` captures.** If you author team guidance that favours coarse Units with few cross-dependencies, more Units land in the same batch and run concurrently. Tight, deeply-chained dependencies serialise the work into many small batches. You influence this through the `units-generation` stage prose and the rules the architect agent reads while decomposing — the decomposition itself is a knowledge call the agent makes with the human, and the topology it writes is what the compiler turns into batches. The compile and parse that turn the edge block into `bolt_dag` is code, not something you author.
 
@@ -1643,7 +1721,11 @@ AIDLC_PLUGIN_ROOT="<project>/.kiro/aidlc-plugins/<name>" AIDLC_PROJECT_DIR="<pro
 
 > **Kiro note.** Use the Kiro projection built with **`kiro`** (in its `kiro-ide/` folder) for Kiro IDE 1.x or Kiro CLI v3. Its folder-drop includes a `version: "v1"` `.kiro/hooks/aidlc-<plugin>-compose.json` SessionStart registration that runs `aidlc engine plugin sync` from the workspace root, or the plugin's cross-platform Bun launcher when `aidlc` is unavailable. The Kiro CLI (V2) projection built with **`kiro-v2`** (in its `kiro/` folder) emits no hook registration, so run one of the explicit composer commands above. See [Authoring a Plugin](https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/10-authoring-a-plugin.md).
 
-**Trust is host-native** — you don't build anything: Claude (org admin sets `strictKnownMarketplaces`, managed, unoverridable), Codex (one-time trust prompt per plugin, content-hash-pinned), Kiro (n/a, folder-drop, no host gate).
+**Trust is host-native**; each harness handles trust differently:
+
+- **Claude:** Org admin sets `strictKnownMarketplaces` (managed, unoverridable).
+- **Codex:** One-time trust prompt per plugin (content-hash-pinned).
+- **Kiro:** No host trust gate (folder-drop).
 
 ### Creating, validating, building, and testing your plugin
 
