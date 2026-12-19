@@ -7,7 +7,7 @@ layout = "single"
 +++
 
 <div class="books-library">
-  <p class="books-intro">A library view of books and references.</p>
+  <p class="books-intro">Quick access to the books and references.</p>
   <div class="books-controls">
     <input id="book-search" class="books-search" type="search" placeholder="Search by title, author or topic..." aria-label="Search books">
     <div class="books-count" id="books-count"></div>
