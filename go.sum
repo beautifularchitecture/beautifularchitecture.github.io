@@ -46,5 +46,3 @@ github.com/gethugothemes/hugo-modules/videos v0.0.0-20261214034040-e96bf861b271 
 github.com/gethugothemes/hugo-modules/videos v0.0.0-20261214034040-e96bf861b271/go.mod h1:P722lLWdnNhdZVq6gvMrOLqECUwrAYQWaOWlChta5H0=
 github.com/hugomods/mermaid v0.1.4 h1:/u0FZRSBMpqTbDh4XPBL7c6p0DUjvIkoo9cC89GASSI=
 github.com/hugomods/mermaid v0.1.4/go.mod h1:GOID2Ko1vdrX03ZMaFNQL/vdTU1tZmGcVjOgBN8O42Y=
-github.com/zeon-studio/hugoplate v0.0.0-20251117071642-4f1cd9a6df9d h1:t/qqt0kUpEz9xEd2QmE+BxdEH22DYxZJST9wxpG76c4=
-github.com/zeon-studio/hugoplate v0.0.0-20251117071642-4f1cd9a6df9d/go.mod h1:YlRIwdTWidquf1dhtx+mDfu0I3KVrVQB4wi4UmHlK3E=

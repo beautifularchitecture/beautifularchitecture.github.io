@@ -27,5 +27,4 @@ require (
 	github.com/gethugothemes/hugo-modules/table-of-contents v0.0.0-20261214034040-e96bf861b271 // indirect
 	github.com/gethugothemes/hugo-modules/videos v0.0.0-20261214034040-e96bf861b271 // indirect
 	github.com/hugomods/mermaid v0.1.4 // indirect
-	github.com/zeon-studio/hugoplate v0.0.0-20251117071642-4f1cd9a6df9d // indirect
 )
