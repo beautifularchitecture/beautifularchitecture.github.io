@@ -7,7 +7,7 @@ layout = "single"
 +++
 
 <div class="books-library">
-  <p class="books-intro">A library view of books and references from my Google Drive collection. Each card links to the file in Google Drive.</p>
+  <p class="books-intro">A library view of books and references.</p>
   <div class="books-controls">
     <input id="book-search" class="books-search" type="search" placeholder="Search by title, author or topic..." aria-label="Search books">
     <div class="books-count" id="books-count"></div>
@@ -50,16 +50,18 @@ layout = "single"
 
   function card(b){
     const extras = (b.extras||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('');
+    const main = b.url ? `<a class="book-main-link" href="${esc(b.url)}" target="_blank" rel="noopener" data-title="${esc(b.title)}">` : `<div class="book-main-link" data-title="${esc(b.title)}">`;
+    const mainEnd = b.url ? '</a>' : '</div>';
     return `<div class="book-card-wrap">
       <div class="book-card">
-        <a class="book-main-link" href="${esc(b.url)}" target="_blank" rel="noopener" data-title="${esc(b.title)}">
+        ${main}
           <div class="book-cover">${fallbackSvg}</div>
           <div class="book-body">
             <div class="book-cat">${esc(b.category)}</div>
             <div class="book-title">${esc(b.title)}</div>
             ${b.note ? `<div class="book-note">${esc(b.note)}</div>` : ''}
           </div>
-        </a>
+        ${mainEnd}
         ${extras ? `<div class="book-extras">${extras}</div>` : ''}
       </div>
     </div>`;
@@ -93,7 +95,7 @@ layout = "single"
   let io;
   function observeCovers(){
     if(io) io.disconnect();
-    const cards = grid.querySelectorAll('a.book-main-link[data-title]');
+    const cards = grid.querySelectorAll('[data-title]');
     io = new IntersectionObserver((entries)=>{
       entries.forEach(async (entry)=>{
         if(!entry.isIntersecting) return;
