@@ -3,7 +3,7 @@ date = '2026-12-24T10:17:00+10:00'
 draft = false
 title = 'AI-Driven SDLC and AI-DLC: The Major Approaches Compared, and How to Choose'
 tags = ['AI-DLC', 'AI SDLC', 'Agentic AI', 'Software Engineering', 'Spec-Driven Development', 'Methodology']
-summary = 'A plain-language guide to AI-driven software development: AWS AI-DLC, the Anthropic, OpenAI, Google, Microsoft and Atlassian models, spec-driven toolkits and software factories, with a worked example and an adoption plan.'
+summary = 'A plain-language guide to AI-driven software development: AWS AI-DLC, the Anthropic, OpenAI, Google, Microsoft, GitLab and Atlassian models, spec-driven toolkits and software factories, with a worked example and an adoption plan.'
 +++
 
 Coding agents can now read a repository, change files, run the tests and open a pull request. Most teams still run them inside a process designed for people typing code by hand. The code arrives faster, then sits in a queue waiting for someone to review it.
@@ -12,9 +12,11 @@ Vendors and open-source projects have published many answers to this problem, un
 
 This guide explains what each approach asks you to do, what it costs, and when it is worth using. It is written for engineers, tech leads and managers who have to pick something and make it work.
 
-**How to read the claims.** Product facts were checked against the linked sources in December 2026. These tools change monthly, so check version numbers before relying on them. The strengths, costs, "best fit" notes, decision tables, examples and adoption plan are the author's judgement.
+**How to read the claims.** Product facts were checked against the linked sources in December 2026. The Google whitepaper is described through its co-author's published summary. These tools change monthly, so check version numbers before relying on them. The strengths, costs, "best fit" notes, decision tables, examples and adoption plan are the author's judgement.
 
 ## The short version
+
+If you only have two minutes:
 
 - **All the approaches share one idea.** Write down what you want, let the agent build it, give the agent a check that passes or fails, and have a named person approve the risky decisions.
 - **They differ in how much process they add.** A spec toolkit adds a few files per feature. AWS AI-DLC can run 33 stages.
@@ -50,7 +52,7 @@ So the useful question is "what has to change around the code?", and that is wha
 | **Vibe coding** | Prompting an agent and accepting the result with little or no checking. |
 | **AI-native or agentic SDLC** | A lifecycle redesigned on the assumption that agents do much of the work in every stage. |
 | **AI-DLC** | The AI-Driven Development Life Cycle: [a method published by AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) and the [open-source workflow](https://github.com/awslabs/aidlc-workflows) that implements it. |
-| **ADLC** | Agentic (or agent) development lifecycle. Sources define it differently. Some mean using agents to build software, others mean building and running AI agents as products. Ask which one is meant. |
+| **ADLC** | Usually the *agent* development lifecycle: how to build and run AI agents as products. Some writers use it for building ordinary software *with* agents. See [the note on ADLC](#adlc-a-different-thing-with-a-similar-name). |
 | **Spec-driven development (SDD)** | Writing a structured specification first, then having the agent build from it. |
 | **Harness** | Everything around the model: instructions, tools, permissions, sandbox, hooks and monitoring. |
 | **Software factory** | A pipeline where an event, such as a new issue or an alert, starts an agent without a person pressing a button. |
@@ -58,6 +60,12 @@ So the useful question is "what has to change around the code?", and that is wha
 | **Brownfield / greenfield** | Work on an existing codebase / work on a new one. |
 
 The pair people mix up most is **AI SDLC** and **AI-DLC**. The first is a general idea. The second is one specific method from AWS. If a colleague says "we should adopt the AI-DLC", find out which they mean before the meeting goes any further.
+
+### ADLC: a different thing with a similar name
+
+[IBM](https://www.ibm.com/think/topics/agent-development-lifecycle-adlc) and [Salesforce](https://www.salesforce.com/uk/news/stories/applied-ai-building-agents-playbook/) use ADLC for a method of building, testing and looking after AI agents, such as a customer service agent. Agents can behave differently from one run to the next, so testing them once before release is not enough. ADLC puts much more weight on monitoring and adjusting them afterwards.
+
+This guide is about using agents to build software. If the software you are building *is* an agent, you will probably need both: one of the approaches below for the code, and an ADLC for the agent's behaviour.
 
 ## Four layers people confuse
 
@@ -352,6 +360,27 @@ Be careful about copying that last part. The authors say light merge gates would
 
 **What to take from it:** when an agent keeps making the same mistake, change the environment. Add a check, a clearer error message or a missing document. Repeating the correction in chat fixes it once.
 
+### Thoughtworks: guides and sensors
+
+**In one sentence:** steer the agent before it acts, check it after it acts, and know which of your checks you can trust.
+
+OpenAI's story is about one unusual team. For a version most teams can use, read Birgitta Böckeler's [article on harness engineering](https://www.martinfowler.com/articles/harness-engineering.html), published on Martin Fowler's site in April 2026. She sorts the controls around an agent in two ways:
+
+| | Runs as ordinary code: fast, same answer every time | Uses AI judgement: slower, less predictable |
+|---|---|---|
+| **Guides** (before the agent acts) | Scripts, code generators, language tooling | Instruction files, principles, how-to notes |
+| **Sensors** (after the agent acts) | Tests, linters, type checks | AI code review |
+
+She also separates what you are trying to control. Keeping code tidy is the easiest, because the tools already exist. Checking architecture is harder. Checking that the software *does the right thing* is the hardest, and she argues that relying on tests written by the agent is not yet good enough.
+
+**Try this:** draw that table on a whiteboard and fill in what you have. If the top right corner is full of written advice and the bottom left is nearly empty, you are relying on the agent's goodwill.
+
+**Strengths:** practical, independent of any vendor and useful on day one.
+
+**Costs:** it helps you think about controls. It does not define stages or roles.
+
+**Best fit:** any team already using agents that wants to supervise them less.
+
 ### Google: from vibe coding to agentic engineering
 
 **In one sentence:** how carefully you verify the output matters more than whether you used AI.
@@ -397,6 +426,20 @@ The author is open about the weak points. The coding agent works without input u
 **Costs:** you assemble the pieces, and you become more dependent on one vendor.
 
 **Best fit:** teams already on GitHub that want to extend their current pipeline.
+
+### GitLab Duo Agent Platform
+
+**In one sentence:** the same idea as GitHub's, for teams whose issues, code and pipelines live in GitLab.
+
+GitLab made its [Duo Agent Platform](https://about.gitlab.com/blog/gitlab-duo-agent-platform-is-generally-available/) generally available in January 2026 for Premium and Ultimate customers. It includes ready-made agents for jobs such as planning and security analysis. It also has **flows**, which chain agents together. One flow turns a well-described issue into a merge request, another reviews code, and others help with broken pipelines.
+
+GitLab's argument matches the starting point of this guide: writing code faster only helps if the rest of delivery keeps up.
+
+**Strengths:** the agents can see issues, merge requests, pipelines and security findings in one place.
+
+**Costs:** it is a product, so you still have to decide on your specs, approvals and responsibilities.
+
+**Best fit:** teams already committed to GitLab.
 
 ### Atlassian: one playbook for engineering, one for product
 
@@ -481,7 +524,7 @@ It still keeps product context, specs and plans as Markdown in your repository. 
 
 ### Superpowers
 
-Superpowers is a set of skills that guide the agent through brainstorming, planning, test-first development and review. It insists on writing a failing test before the code. The amount of paperwork shrinks for smaller tasks, but the agent still has to get your approval before it starts building.
+Superpowers is a set of skills that guide the agent through brainstorming, planning, test-first development and review. It insists on writing a failing test first, and code written before its test is deleted. Work happens in a separate git worktree, and a review checks the result against the plan. The amount of paperwork shrinks for smaller tasks, but the agent still has to get your approval of the design before it starts building.
 
 **Choose it if** the agent's code works but the engineering habits behind it are poor.
 
@@ -490,6 +533,14 @@ Superpowers is a set of skills that guide the agent through brainstorming, plann
 Compound Engineering comes from Every, a company that runs several products with mostly one-person engineering teams. The loop will look familiar except for the final step, **compound**: write down what you learned where the next run will find it. Its authors [suggest](https://every.to/guides/compound-engineering) spending about 80% of your time on planning and review, and 20% on the rest.
 
 **Choose it if** you keep correcting the same mistakes.
+
+### The Ralph loop
+
+This one is a technique, and it is almost comically simple. You put an agent in an endless loop and give it the same prompt every time. Each pass starts with a clean memory, picks the next task from a written plan, does it and exits. Geoffrey Huntley came up with it in 2025 and named it after Ralph Wiggum from *The Simpsons*.
+
+It works because long sessions tend to go wrong as the conversation fills up. Starting fresh each time avoids that, and the plan and the code carry the memory. The drawback, as [Thoughtworks notes](https://www.thoughtworks.com/en-us/radar/techniques/ralph-loop), is cost: every pass has to read everything again.
+
+**Choose it if** the work is long, repetitive and easy to check, such as moving hundreds of tests to a new framework. Run it in a sandbox with a spending limit. Do not use it when "finished" is a matter of opinion.
 
 ### Others you may come across
 
@@ -518,11 +569,19 @@ Imagine a security scanner flags an outdated library at 2 a.m. An agent creates 
 
 | Level | Who reviews the code? | Example |
 |---|---|---|
-| **Assisted** | A person reviews every change | GitHub Agentic Workflows opening pull requests |
+| **Unattended, then reviewed** | A person reviews every change | Stripe's Minions |
 | **Mostly automated** | Mainly other agents, with people stepping in when needed | OpenAI's harness engineering project |
 | **"Dark" factory** | Nobody | StrongDM |
 
 [**GitHub Agentic Workflows**](https://github.blog/changelog/2026-10-28-github-agentic-workflows-generally-available) became generally available in October 2026. You describe a job in Markdown, and it is compiled into a GitHub Actions workflow. Common jobs are sorting issues, investigating failed builds, updating documentation and writing tests. The safety defaults are worth copying whatever tool you use: agents get read-only access, run in a sandbox behind a firewall, can make only pre-declared kinds of change, and have those changes scanned before they are applied.
+
+**Stripe** is the most useful example for an established company. Its internal agents, called [Minions](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents), were producing more than a thousand merged pull requests a week in February 2026. An engineer describes a task in Slack, and the agent works alone until a pull request is ready. Three details explain why this is less reckless than it sounds:
+
+- Each run gets its own machine, cut off from production and from the internet.
+- The agent gets at most two rounds of the full test suite. If the tests still fail, it stops and a person takes over.
+- A person reviews every pull request.
+
+Stripe already had fast, disposable development machines and good automated checks for its human engineers. The agents inherited them.
 
 **StrongDM** went furthest. In February 2026 its three-person AI team described a factory in which people neither write nor review code ([Simon Willison's account](https://simonwillison.net/2026/feb/7/software-factory/)). They replaced code review with two things:
 
@@ -547,7 +606,7 @@ For most teams, the hidden scenarios are the part to copy. Removing human review
 | **Review by risk** | A person approves anything that is hard to undo. |
 | **Audit record** | You can answer "what started this, what changed and who approved it?" |
 
-**A security trap.** If the public can open issues and an issue can start an agent, then strangers can write instructions for your agent. This is called prompt injection. Treat text from issues, emails and web pages as untrusted. Never give an agent that reads such text access to secrets *and* the ability to send data out.
+**A security trap.** If the public can open issues and an issue can start an agent, then strangers can write instructions for your agent. This is called prompt injection. Treat text from issues, emails and web pages as untrusted. Never give an agent that reads such text access to secrets *and* the ability to send data out. The security section below has more.
 
 **Good first jobs:** dependency updates, repairing broken tests, documentation fixes, sorting issues and investigating failed builds.
 
@@ -561,8 +620,10 @@ For most teams, the hidden scenarios are the part to copy. Removing human review
 | **Anthropic playbook** | Playbook | Idea to maintenance | Hooks and branch rules you set up | Medium to high |
 | **OpenAI team guide** | Guidance | Planning to maintenance | Your team | Low to read, varies to apply |
 | **OpenAI harness engineering** | Case study | Design to clean-up | Custom linters, tests and agent review | Very high |
+| **Thoughtworks guides and sensors** | Way of thinking | Controls around the agent | Checks you build | Low to medium |
 | **Google whitepaper** | Way of thinking | Whole lifecycle | Your team | None |
 | **Microsoft and GitHub** | Connected products | Spec to operations | Pull requests, scanning, pipelines | Medium on GitHub |
+| **GitLab Duo Agent Platform** | Product | Planning to security and delivery | Merge requests, pipelines | Medium on GitLab |
 | **Atlassian AI SDLC** | Playbook | Planning to maintenance | Your organisation | Medium |
 | **Atlassian AI PDLC** | Playbook | Product idea to delivery | Your organisation | High, because it crosses departments |
 | **Spec Kit** | Toolkit | One feature or bug fix | Commands and checklists | Low to medium |
@@ -572,6 +633,7 @@ For most teams, the hidden scenarios are the part to copy. Removing human review
 | **Conductor** | Toolkit | Context to code | Spec and plan review | Low to medium |
 | **Superpowers** | Skills and method | Idea to reviewed code | Approval before building, test-first rules | Low |
 | **Compound Engineering** | Skills and method | Idea to captured lessons | Plan and review steps | Low |
+| **Ralph loop** | Technique | One long, checkable job | Your tests and limits | Low to start, high to do safely |
 | **GitHub Agentic Workflows** | Automation platform | Event-driven repository jobs | Read-only default, sandbox, limited outputs | Medium |
 
 Setup effort is an estimate from the documentation, not a measurement.
@@ -655,20 +717,33 @@ The old review question was "is this code correct?" Now you also need to ask "wa
 - **Grant the least access that works.** Give each agent only the repositories, tools and network access its task needs.
 - **Keep secrets out of prompts and instruction files.** Use a secrets manager, and block the agent from reading files such as `.env`.
 - **Decide what data the agent may see.** Customer data in a log file is still customer data when an agent reads it.
-- **Vet extensions.** A community plugin or skill can change what your agent does. Review it as you would any other dependency.
+- **Vet extensions.** A community plugin, skill or MCP server can change what your agent does. Review it as you would any other dependency.
 - **Keep the trail connected.** You should be able to go from a line in production back to the pull request, the spec and the person who approved it.
 - **Always have a way back.** Any change that can ship quickly must be quick to undo.
 - **Name a person.** "The AI did it" is not an answer for a customer, an auditor or a regulator.
+
+Agents also bring some risks that older checklists miss. The [OWASP cheat sheet on secure coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html) is a good free reference. Four of its points surprise people:
+
+| Risk | What happens | What to do |
+|---|---|---|
+| **Invented packages** | An agent suggests a library that does not exist. An attacker has registered that name. | Check new packages before installing. Block very new or rarely used ones. |
+| **Weakened tests** | An agent deletes a test or loosens it to make the build pass. | Have a person review test changes. Make CI flag removed tests. |
+| **Poisoned instruction files** | Someone edits `AGENTS.md`, and every later session follows the new instruction. | Treat these files as security settings. Require an owner's approval to change them. |
+| **Approval prompts as the main defence** | People click "allow" without reading. | Rely on a sandbox and limited permissions. Treat prompts as a backup. |
 
 If you work under specific regulations, ask your compliance team which approvals must be made by a person and what evidence to keep. A tool's audit trail may help, but do not assume it meets your obligations.
 
 ## What the evidence says
 
-Vendor speed claims are marketing until someone independent repeats them. The better evidence is mixed.
+Vendor speed claims are marketing until someone independent repeats them. The better evidence is mixed, and some of what follows also comes from companies with something to sell. That is noted where it applies.
 
 **Surveys: faster, and less stable.** The [2025 DORA report](https://dora.dev/dora-report-2025/) drew on nearly 5,000 technology professionals. Its main conclusion is that AI amplifies what an organisation already is, good or bad. It links AI adoption with higher delivery throughput and also with more delivery instability. It finds the greatest returns in improving the surrounding system, such as internal platforms and workflows, more than in the tools.
 
-**Experiment one: slower.** METR ran a [randomised trial](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) with 16 experienced open-source developers in early 2025. Tasks took 19% *longer* with AI. The developers believed they had been 20% faster.
+**Company data: more output, more trouble.** Faros AI analysed systems data from about 22,000 developers in 4,000 teams. Its [2026 report](https://pages.faros.ai/hubfs/AI_Engineering_Report_2026_The_Acceleration_Whiplash_Faros.pdf) found throughput rising with AI adoption. It also found review times around five times longer and more than three times as many incidents for each pull request. A [later edition](https://www.faros.ai/blog/ai-speed-trap-takeaways) reported a 76% rise in pull requests merged with no review at all. Faros sells engineering analytics, and figures like these show things happening together without proving that AI caused them.
+
+**What engineers say: review is the bottleneck.** In a [LeadDev survey](https://leaddev.com/wp-content/uploads/2026/11/FINALL-AI-Code-Review-Report-2026.pdf) of 377 engineers and managers in autumn 2026, 45% named code review as their biggest bottleneck since adopting AI. Only 26% were very confident that they understood AI-written code as well as code written by a person. The report carries a note from a company that sells AI code review.
+
+**Experiment one: slower.** METR ran a [randomised trial](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) with 16 experienced open-source developers in early 2025. Tasks took 19% *longer* with AI. The developers believed they had been 20% faster. They were working on large projects they already knew well, so the result does not carry over to everyone, and METR now marks it as out of date.
 
 **Experiment two: probably faster, but unclear.** METR's [February 2026 update](https://metr.org/blog/2026-02-24-uplift-update/) used newer tools and 57 developers:
 
@@ -722,6 +797,10 @@ Start from the risk and shape of your work. Popularity on GitHub tells you littl
 | The same mistakes keep returning | Compound Engineering |
 | A company process that must change gradually | Anthropic's playbook, one practice at a time |
 | Everything already runs through GitHub | GitHub's coding agent and Agentic Workflows |
+| Everything already runs through GitLab | GitLab Duo Agent Platform |
+| You use agents but do not trust them unsupervised | Thoughtworks' guides and sensors |
+| One long, repetitive, easily tested job | A Ralph loop in a sandbox |
+| The product you are building is an AI agent | An ADLC, plus any approach here for the code |
 | Large programmes with formal approval | AI-DLC, with a scope chosen on purpose |
 | Work gets stuck between departments | Atlassian's PDLC playbook |
 | Arguments about who is responsible | OpenAI's Delegate, Review, Own |
@@ -770,7 +849,7 @@ Choose something boring, such as dependency updates. Set permissions and spendin
 
 **Correcting the agent in chat again and again.** If you have said it twice, put it in a file or a check.
 
-**Copying a famous case study.** OpenAI and StrongDM built special tooling around their experiments. Copying the headline without the tooling copies only the risk.
+**Copying a famous case study.** OpenAI, Stripe and StrongDM built or already had special tooling around their experiments. Copying the headline without the tooling copies only the risk.
 
 **Following old tutorials.** Conductor, OpenSpec and BMad all changed significantly in 2026. Check the date and version before following any guide, including this one.
 
@@ -797,6 +876,18 @@ Some teams have. They built extensive alternatives first and accepted risks that
 **What if the agent and the spec disagree?**
 Stop and find out which is right. Often the spec missed something real. Fix the spec first, then the code.
 
+## What this guide leaves out
+
+No list like this can be complete, so here is where the line was drawn.
+
+- **Included:** approaches that describe a way of working, have a public source you can read, and are either widely discussed or show something the others do not.
+- **Coding tools on their own.** Cursor, Devin, Factory and similar products are places to run a process. Comparing them is a different article.
+- **Consultancy and in-house methods.** Many large firms have their own branded version. Most follow the same loop, and few publish enough detail to assess.
+- **Smaller toolkits.** Several are named above but not reviewed.
+- **Prices.** They change too often to be useful here.
+
+If someone recommends an approach that is not listed, ask five things. What does it have you write down? What checks the agent's work? Where does a person approve? What does it do after release? What happens when it fails? The answers will show you where it fits.
+
 ## Conclusion
 
 The approaches look very different on their websites and quite similar in use. They all need clear intent, written context, automatic checks and people who answer for the result. What you are choosing is how much structure to put around those four things.
@@ -821,6 +912,9 @@ Start with the smallest process that controls your risk. Measure it. Add more on
 - [Anthropic: The AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook)
 - [OpenAI: Building an AI-native engineering team](https://learn.chatgpt.com/guides/build-ai-native-engineering-team)
 - [OpenAI: Harness engineering](https://www.openai.com/index/harness-engineering)
+- [Birgitta Böckeler: Harness engineering for coding agent users](https://www.martinfowler.com/articles/harness-engineering.html)
+- [Stripe: Minions](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents)
+- [GitLab: Duo Agent Platform](https://about.gitlab.com/blog/gitlab-duo-agent-platform-is-generally-available/)
 - [Addy Osmani: The new software lifecycle](https://addyosmani.com/blog/new-sdlc-vibe-coding/)
 - [Microsoft: An AI-led SDLC with Azure and GitHub](https://techcommunity.microsoft.com/t5/apps-on-azure-blog/an-ai-led-sdlc-building-an-end-to-end-agentic-software/ba-p/4491896)
 - [Atlassian: AI SDLC transformation playbook](https://www.atlassian.com/blog/ai-at-work/ai-sdlc-transformation-playbook)
@@ -829,6 +923,12 @@ Start with the smallest process that controls your risk. Measure it. Add more on
 **Evidence**
 
 - [DORA: 2025 report](https://dora.dev/dora-report-2025/)
+- [Faros AI: 2026 engineering report](https://pages.faros.ai/hubfs/AI_Engineering_Report_2026_The_Acceleration_Whiplash_Faros.pdf)
+- [LeadDev: AI code review report 2026](https://leaddev.com/wp-content/uploads/2026/11/FINALL-AI-Code-Review-Report-2026.pdf)
 - [METR: 2025 developer study](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)
 - [METR: February 2026 update](https://metr.org/blog/2026-02-24-uplift-update/)
 - [From Prompt to Process: a comparison of agent frameworks](https://arxiv.org/pdf/2606.04967)
+
+**Security**
+
+- [OWASP: Secure coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html)
