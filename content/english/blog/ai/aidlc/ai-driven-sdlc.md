@@ -3,20 +3,12 @@ date = '2026-12-24T10:17:00+10:00'
 draft = false
 title = 'AI-Driven SDLC and AI-DLC: The Major Approaches Compared, and How to Choose'
 tags = ['AI-DLC', 'AI SDLC', 'Agentic AI', 'Software Engineering', 'Spec-Driven Development', 'Methodology']
-summary = 'A plain-language guide to AI-driven software development: AWS AI-DLC, the Anthropic, OpenAI, Google, Microsoft, GitLab and Atlassian models, spec-driven toolkits and software factories, with a worked example and an adoption plan.'
+summary = 'AI-driven software development: AWS AI-DLC, the Anthropic, OpenAI, Google, Microsoft, GitLab and Atlassian models, spec-driven toolkits and software factories as of December 2026'
 +++
 
-Coding agents can now read a repository, change files, run the tests and open a pull request. Most teams still run them inside a process designed for people typing code by hand. The code arrives faster, then sits in a queue waiting for someone to review it.
-
-Vendors and open-source projects have published many answers to this problem, under names such as AI-DLC, AI-native SDLC, spec-driven development and software factory. The names overlap, and some of the things being compared are not the same kind of thing at all.
-
-This guide explains what each approach asks you to do, what it costs, and when it is worth using. It is written for engineers, tech leads and managers who have to pick something and make it work.
-
-**How to read the claims.** Product facts were checked against the linked sources in December 2026. The Google whitepaper is described through its co-author's published summary. These tools change monthly, so check version numbers before relying on them. The strengths, costs, "best fit" notes, decision tables, examples and adoption plan are the author's judgement.
+AI-DLC, AI-native SDLC, spec-driven development and software factory. This guide explains what each approach asks you to do, what it costs, and when it is worth using.
 
 ## The short version
-
-If you only have two minutes:
 
 - **All the approaches share one idea.** Write down what you want, let the agent build it, give the agent a check that passes or fails, and have a named person approve the risky decisions.
 - **They differ in how much process they add.** A spec toolkit adds a few files per feature. AWS AI-DLC can run 33 stages.
@@ -29,19 +21,21 @@ If you only have two minutes:
 
 ## Why the old process stops working
 
-A traditional software development lifecycle (SDLC) moves through planning, design, build, test, deployment and maintenance. Different people own the stages and pass work along through documents, tickets and approvals.
+A traditional software development lifecycle (SDLC) moves through 
+- planning
+- design
+- build
+- test
+- deployment
+- maintenance. 
 
-That made sense when writing the code was the slow part. Spending two weeks agreeing on requirements was reasonable if the build took three months.
+Spending two weeks agreeing on requirements was reasonable if the build took three months.
 
-Agents shorten the build far more than anything around it. Anthropic's [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) describes three effects:
+read: Anthropic's [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) describes three effects:
 
 1. **The bottleneck moves.** Planning, review, testing and deployment still run at human speed.
 2. **Old controls stop matching reality.** Reading every line is hard to sustain when agents write most of the lines.
 3. **Governance gets more expensive.** Exceptions still wait for weekly meetings and committees.
-
-Here is what that looks like in practice. Suppose a developer who used to open three pull requests a week now opens twelve. The two senior engineers who review them have the same number of hours as before. Either the queue grows or the reviews get shallower. Buying a better coding tool makes this worse.
-
-So the useful question is "what has to change around the code?", and that is what each approach below tries to answer.
 
 ## The terms, in plain words
 
@@ -58,8 +52,6 @@ So the useful question is "what has to change around the code?", and that is wha
 | **Software factory** | A pipeline where an event, such as a new issue or an alert, starts an agent without a person pressing a button. |
 | **Evals** | Repeatable tests for AI behaviour, used where the output can differ from run to run. |
 | **Brownfield / greenfield** | Work on an existing codebase / work on a new one. |
-
-The pair people mix up most is **AI SDLC** and **AI-DLC**. The first is a general idea. The second is one specific method from AWS. If a colleague says "we should adopt the AI-DLC", find out which they mean before the meeting goes any further.
 
 ### ADLC: a different thing with a similar name
 
@@ -100,17 +92,11 @@ flowchart LR
 
 Three habits make the loop work.
 
-**Write things down in files.** A chat history disappears or gets too long to use. If the intent, the specification and the plan are files in version control, tomorrow's session or a new colleague can pick up where you stopped.
+**Record memory in files** A chat history disappears or gets too long to use. If the intent, the specification and the plan are files in version control, tomorrow's session or a new colleague can pick up where you stopped.
 
 **Give the agent a check it can run.** Without one, the agent stops when the work *looks* finished, and you become the test suite. With a test, a build or a screenshot comparison, it can find and fix its own mistakes. [Claude Code's best practices](https://code.claude.com/docs/en/best-practices) make this one of their central points.
 
 **Keep people on the decisions that carry risk.** The approaches disagree about how many approvals you need and where they belong. That disagreement is most of what separates them.
-
-## One small task, worked through
-
-Definitions only go so far, so here is a made-up task taken through the loop:
-
-> Attackers are flooding our password reset page with requests. Limit how often someone can ask for a reset email.
 
 ### What goes wrong without a process
 
