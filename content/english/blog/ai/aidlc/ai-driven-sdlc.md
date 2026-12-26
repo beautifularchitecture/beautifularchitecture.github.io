@@ -269,43 +269,6 @@ These counts include the three setup stages. Some pages of the documentation lea
 
 ### Anthropic's AI-native SDLC playbook
 
-**In one sentence:** keep the stages you know, have each one commit a file that the next one reads, and join the end back to the beginning.
-
-Anthropic published [the playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) in August 2026.
-
-| Stage | What the agent does | File or control |
-|---|---|---|
-| **Plan** | Interviews the person who has the idea | `intent.md` |
-| **Design** | Writes requirements and design together, guided by company policies stored as skills | `spec.md` |
-| **Build** | Proposes a plan before touching any code | `plan.md`, then code and tests |
-| **Test** | Runs tests, builds and screenshot checks before a person looks | A pass or fail result |
-| **Deploy** | Reviews pull requests against a written policy | `REVIEW.md`, hooks and branch protection |
-| **Maintain** | Diagnoses tickets, alerts and unusual metrics | A new `intent.md` |
-
-People stay in charge at clear points. A product owner accepts the intent and the spec, an engineer approves the plan, a code owner approves the pull request, and a release manager authorises production.
-
-Two ideas are worth borrowing even if you ignore the rest.
-
-**Autonomy that depends on the size of the problem.** A plain script, with no AI involved, watches a metric such as the test failure rate:
-
-| How unusual is the metric? | What the agent may do |
-|---|---|
-| Slightly (1 standard deviation) | Nothing. It is logged. |
-| Clearly (2 standard deviations) | Investigate, with read-only access |
-| Severely (3 standard deviations) | Open a pull request, or run a pre-approved runbook such as a rollback |
-
-**Tests for your agent's setup.** The playbook recommends a suite of 20 to 50 real tasks, each with checks for an acceptable result. It runs whenever someone changes the instruction file, skills or hooks. Without it, a small wording change can make the agent worse and nobody notices for weeks. Each production incident adds a new case.
-
-The playbook also pairs early and late measurements. For Design, the early one is the time from committing `intent.md` to committing `spec.md`. The late one is how often the spec changes after building has started. If the first improves and the second gets worse, you are just writing bad specs faster.
-
-**Where to start:** Anthropic's [companion course](https://academy.claude.com/courses/ai-native-sdlc-playbook/introduction) lists six practices that need nothing else in place: `intent.md`, planning before building, a `CLAUDE.md` file, skills, a feedback loop, and hooks as approval gates.
-
-**Strengths:** easy to map onto an existing process, can be adopted in pieces and gives real detail about maintenance.
-
-**Costs:** you build the policies, skills, hooks and pipelines yourself. The examples assume Claude products, though the ideas carry over.
-
-**Best fit:** organisations that want to improve the process they have without retraining everyone in a new vocabulary.
-
 ### OpenAI's AI-native engineering team
 
 **In one sentence:** for every phase, write down what the agent does, what an engineer checks, and what a person must decide.
