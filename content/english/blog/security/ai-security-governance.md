@@ -1,5 +1,5 @@
 +++
-date = '2026-12-27T18:15:00+10:00'
+date = '2026-11-27T18:15:00+10:00'
 draft = false
 title = 'AI Security and Governance: OWASP, NIST, ISO 42001 and the EU AI Act'
 tags = ['AI Security', 'AI Governance', 'OWASP', 'LLM', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'AI Agents']
