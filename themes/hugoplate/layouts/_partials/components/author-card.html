@@ -19,8 +19,8 @@
   <ul class="social-icons">
     {{ range .Params.social }}
       <li>
-        <a href="{{ .link | safeURL }}" target="_blank" rel="noopener nofollow">
-          <span class="sr-only">{{ .title }}</span>
+        <a href="{{ .link | safeURL }}" target="_blank" rel="noopener nofollow" title="{{ .title | default .name }}">
+          <span class="sr-only">{{ .title | default .name }}</span>
           <i class="{{ .icon }}"></i>
         </a>
       </li>

@@ -5,8 +5,9 @@ image: "/images/girl.png"
 description: this is meta description
 social:
   - name: github
+    title: GitHub
     icon: fa-brands fa-github
-    link: https://github.com
+    link: https://github.com/beautifularchitecture
 
   - name: twitter
     icon: fa-brands fa-twitter

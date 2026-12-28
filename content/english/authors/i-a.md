@@ -4,9 +4,15 @@ email: samwilson@email.com
 image: "/images/boy.png"
 description: this is meta description
 social:
+  - name: resume
+    title: Resume
+    icon: fa-solid fa-file-lines
+    link: https://resume.achuth-career.workers.dev
+
   - name: github
+    title: GitHub
     icon: fa-brands fa-github
-    link: https://github.com
+    link: https://github.com/beautifularchitecture
 
   - name: twitter
     icon: fa-brands fa-twitter
