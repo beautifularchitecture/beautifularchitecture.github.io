@@ -65,7 +65,7 @@ content = "<span class='text-center block'>Please 🖱️ here for <a class='und
 keywords = ["Boilerplate", "Hugo"]
 description = "Hugo & Tailwindcss Starter"
 author = "zeon.studio"
-twitter = "zeon_studio"
+twitter = ""
 image = "images/og-image.png"
 
 
