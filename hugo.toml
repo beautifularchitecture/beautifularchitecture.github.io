@@ -172,6 +172,9 @@ lazy = true
 link = "js/tab.js"
 lazy = true
 [[params.plugins.js]]
+link = "js/light.js"
+lazy = true
+[[params.plugins.js]]
 link = "js/modal.js"
 lazy = true
 [[params.plugins.js]]
