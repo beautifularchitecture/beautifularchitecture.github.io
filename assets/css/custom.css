@@ -226,7 +226,7 @@ footer.bg-light {
 .btn,
 .social-icons li a,
 .share-icons .share-link,
-.header .nav-link {
+.header .nav-link.active {
   position: relative;
   overflow: hidden;
   border-color: var(--charcoal);
@@ -245,7 +245,7 @@ footer.bg-light {
 .btn:hover,
 .social-icons li a:hover,
 .share-icons .share-link:hover,
-.header .nav-link:hover {
+.header .nav-link.active:hover {
   border-color: var(--charcoal-dark);
   background: var(--gloss) var(--charcoal-dark);
   color: #fff;
@@ -259,7 +259,7 @@ footer.bg-light {
 .btn::before,
 .social-icons li a::before,
 .share-icons .share-link::before,
-.header .nav-link::before {
+.header .nav-link.active::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
@@ -277,7 +277,7 @@ footer.bg-light {
 .btn:hover::before,
 .social-icons li a:hover::before,
 .share-icons .share-link:hover::before,
-.header .nav-link:hover::before {
+.header .nav-link.active:hover::before {
   transform: translateX(380%) skewX(-20deg);
   transition: transform 0.7s ease-out;
 }
@@ -286,7 +286,7 @@ footer.bg-light {
 .btn::after,
 .social-icons li a::after,
 .share-icons .share-link::after,
-.header .nav-link::after {
+.header .nav-link.active::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -299,7 +299,7 @@ footer.bg-light {
   );
 }
 
-/* Menu: every item is a glossy button, and a light line marks the current page */
+/* Menu: the current page is a glossy button and the other items are plain text */
 .header .nav-link {
   border-radius: 8px;
   padding: 9px 16px;
@@ -350,7 +350,7 @@ footer.bg-light {
   }
 }
 
-.header .nav-link.active {
+.header .nav-link:not(.active):hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
@@ -382,7 +382,7 @@ footer p a:hover {
   .btn::before,
   .social-icons li a::before,
   .share-icons .share-link::before,
-  .header .nav-link::before {
+  .header .nav-link.active::before {
     display: none;
   }
 }
