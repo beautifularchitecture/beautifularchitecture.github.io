@@ -21,6 +21,7 @@ This repository builds the Beautiful Architecture technical blog and website wit
 - Hugo uses `content/english/` as its English content directory. Blog posts are grouped under `content/english/blog/` by category, with shared site settings in `hugo.toml` and `config/_default/`.
 - The site uses the vendored Hugoplate theme in `themes/hugoplate/`, loaded by `theme = "hugoplate"` in `hugo.toml`. Helper Hugo modules are declared in `config/_default/module.toml`; do not import `github.com/zeon-studio/hugoplate` there because the module copy shadows the local theme and can use removed Hugo APIs. Most templates come from the local theme; project-specific layout overrides are in `layouts/shortcodes/`.
 - The theme's CSS pipeline uses Tailwind CSS v4. Keep project-specific styles in `assets/css/custom.css` and project Tailwind plugins in `tailwind-plugin/`. The theme CSS scans `hugo_stats.json` for classes; that file is tracked and may change when content or templates introduce classes.
+- **Look and pointer effects**: the ice background, glossy buttons, link styles and dark-mode variants are in `assets/css/custom.css`. `assets/js/light.js` moves the blurred pointer copy and lights the buttons; `hugo.toml` loads the script through `params.plugins.js`. The script does nothing on touch screens or when the visitor asks for reduced motion.
 - `npm run build` and CI generate `public/`. Treat it as build output and do not edit it directly.
 
 ## Content conventions

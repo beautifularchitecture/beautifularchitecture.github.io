@@ -1,7 +1,7 @@
 ---
 title: LakSom
 image: "/images/avatar.png"
-description: this is meta description
+description: "Lak Som, co-author of The Beautiful Architecture."
 social:
   - name: github
     icon: fa-brands fa-github

@@ -52,7 +52,7 @@
             <h2 class="mb-4">
               {{ .title | markdownify }}
             </h2>
-            <p class="mb-8 text-lg">
+            <p class="feature-text mb-8 text-lg">
               {{ .content | markdownify }}
             </p>
             <ul>
@@ -73,6 +73,11 @@
             {{ end }}
           </div>
         </div>
+        {{ with .details }}
+          <div class="feature-text feature-details">
+            {{ $.RenderString (dict "display" "block") . }}
+          </div>
+        {{ end }}
       </div>
     </section>
   {{ end }}

@@ -80,3 +80,343 @@ td {
 .prose thead tr {
   border-bottom: 1px solid #e5e7eb !important;
 }
+
+/* ---------- White ice, glossy charcoal buttons and pointer light ----------
+   assets/js/light.js adds .pointer-glow and .pointer-reflection and sets --x and --y on each button. */
+:root {
+  --charcoal: #2b2d30;
+  --charcoal-dark: #1b1c1e;
+  --gloss: linear-gradient(
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.1) 48%,
+    rgba(255, 255, 255, 0) 52%,
+    rgba(255, 255, 255, 0.07)
+  );
+}
+
+.dark {
+  --charcoal: #4a4d52;
+  --charcoal-dark: #54575c;
+}
+
+.dark .btn,
+.dark .social-icons li a,
+.dark .share-icons .share-link {
+  --glint: rgba(255, 255, 255, 0.18);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.7%27%20numOctaves%3D%272%27%20%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200%201%20%201.6%200%200%200%20-.55%27/%3E%3C/filter%3E%3Crect%20width%3D%27220%27%20height%3D%27220%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),
+    linear-gradient(
+      112deg,
+      transparent 28%,
+      rgba(255, 255, 255, 0.75) 37%,
+      rgba(255, 255, 255, 0.15) 46%,
+      transparent 46.5%,
+      transparent 60%,
+      rgba(255, 255, 255, 0.6) 65%,
+      transparent 68%
+    ),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27900%27%20height%3D%27900%27%3E%3Cfilter%20id%3D%27c%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.0022%20.0066%27%20numOctaves%3D%272%27%20seed%3D%278%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.74%20%200%200%200%200%20.75%20%200%200%200%200%20.77%20%200%201.9%200%200%20-.72%27/%3E%3C/filter%3E%3Crect%20width%3D%27900%27%20height%3D%27900%27%20filter%3D%27url%28%23c%29%27/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #ffffff 0%, #f5f5f6 45%, #e9eaec 100%);
+}
+
+.dark body::before {
+  background:
+    linear-gradient(
+      112deg,
+      transparent 28%,
+      rgba(255, 255, 255, 0.045) 37%,
+      rgba(255, 255, 255, 0.01) 46%,
+      transparent 46.5%,
+      transparent 60%,
+      rgba(255, 255, 255, 0.035) 65%,
+      transparent 68%
+    ),
+    linear-gradient(160deg, #232426 0%, #1c1c1c 45%, #151516 100%);
+}
+
+.pointer-glow,
+.pointer-reflection {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.pointer-glow {
+  z-index: -2;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0)
+  );
+}
+
+.pointer-reflection {
+  z-index: -1;
+  width: 13px;
+  height: 20px;
+  filter: blur(1.6px);
+}
+
+.pointer-reflection::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: linear-gradient(#1b1c1e, #6a6d72);
+  clip-path: polygon(0 0, 0 82%, 27% 64%, 46% 100%, 62% 94%, 44% 59%, 82% 59%);
+}
+
+.pointer-seen .pointer-glow {
+  opacity: 1;
+}
+
+.pointer-seen .pointer-reflection {
+  opacity: 0.5;
+}
+
+.dark .pointer-glow {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.09),
+    rgba(255, 255, 255, 0)
+  );
+}
+
+.dark .pointer-reflection::before {
+  background: linear-gradient(#ffffff, #9a9da2);
+}
+
+/* Let the ice show through the theme's plain white and grey areas */
+main .bg-body,
+main .bg-gradient,
+main .bg-gradient-to-b {
+  background: transparent;
+}
+
+.header {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+}
+
+footer.bg-light {
+  background: rgba(246, 246, 246, 0.6);
+}
+
+.dark .header {
+  background: rgba(28, 28, 28, 0.72);
+}
+
+.dark footer.bg-light {
+  background: rgba(34, 34, 34, 0.6);
+}
+
+/* Glossy buttons */
+.btn,
+.social-icons li a,
+.share-icons .share-link,
+.header .nav-link.active {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--charcoal);
+  background: var(--gloss) var(--charcoal);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(27, 28, 30, 0.3),
+    0 6px 14px rgba(27, 28, 30, 0.16);
+}
+
+.btn {
+  border-radius: 8px;
+}
+
+.btn:hover,
+.social-icons li a:hover,
+.share-icons .share-link:hover,
+.header .nav-link.active:hover {
+  border-color: var(--charcoal-dark);
+  background: var(--gloss) var(--charcoal-dark);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 2px 4px rgba(27, 28, 30, 0.3),
+    0 10px 22px rgba(27, 28, 30, 0.24);
+}
+
+/* A band of light that crosses the button on hover */
+.btn::before,
+.social-icons li a::before,
+.share-icons .share-link::before,
+.header .nav-link.active::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: translateX(-160%) skewX(-20deg);
+}
+
+.btn:hover::before,
+.social-icons li a:hover::before,
+.share-icons .share-link:hover::before,
+.header .nav-link.active:hover::before {
+  transform: translateX(380%) skewX(-20deg);
+  transition: transform 0.7s ease-out;
+}
+
+/* The pointer's light on the button */
+.btn::after,
+.social-icons li a::after,
+.share-icons .share-link::after,
+.header .nav-link.active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    100px circle at var(--x, -999px) var(--y, -999px),
+    var(--glint, rgba(255, 255, 255, 0.3)),
+    transparent 72%
+  );
+}
+
+/* Menu: the current page is a glossy button and the other items are plain text */
+.header .nav-link {
+  border-radius: 8px;
+  padding: 9px 16px;
+}
+
+.header .navbar-nav > .nav-item {
+  margin-bottom: 8px;
+}
+
+@media (min-width: 1024px) {
+  .header .navbar-nav > .nav-item {
+    margin-bottom: 0;
+  }
+
+  .header .navbar-nav {
+    column-gap: 12px;
+  }
+
+  .header .navbar-nav > .nav-item {
+    margin-inline: 0;
+  }
+}
+
+.header .btn-sm {
+  border: 0;
+  padding: 9px 16px;
+  font-size: 1rem;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .header .nav-dropdown > .nav-link,
+  .header .navbar-nav .btn-sm {
+    display: flex;
+    justify-content: center;
+  }
+
+  .header .navbar-nav > li:last-child {
+    display: block;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .header .navbar-nav > li:last-child:has(.btn-sm) {
+    display: none;
+  }
+}
+
+.header .nav-link:not(.active):hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* Links */
+.content a:not(.btn, .glightbox),
+.feature-text a,
+footer p a {
+  color: var(--charcoal);
+  text-decoration: underline;
+  text-decoration-color: #b4b6ba;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s;
+}
+
+.content a:not(.btn, .glightbox):hover,
+.feature-text a:hover,
+footer p a:hover {
+  color: var(--charcoal-dark);
+  text-decoration-color: currentColor;
+}
+
+.dark .content a:not(.btn, .glightbox),
+.dark .feature-text a,
+.dark footer p a {
+  color: #e4e5e7;
+  text-decoration-color: #7a7d82;
+}
+
+.feature-text a {
+  font-weight: 600;
+}
+
+/* Diagrams have dark arrows, so they keep a light background in dark mode */
+.dark .content pre.mermaid {
+  background-color: #eceef1;
+  color: var(--charcoal);
+}
+
+/* Home page: the long text about topics, in two columns on wide screens */
+.feature-details {
+  margin-top: 2.5rem;
+}
+
+.feature-details p + p {
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .feature-details {
+    columns: 2;
+    column-gap: 3.5rem;
+  }
+
+  .feature-details p {
+    orphans: 3;
+    widows: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn::before,
+  .social-icons li a::before,
+  .share-icons .share-link::before,
+  .header .nav-link.active::before {
+    display: none;
+  }
+}

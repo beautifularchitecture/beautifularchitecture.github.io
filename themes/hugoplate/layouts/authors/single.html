@@ -25,8 +25,8 @@
                 <a
                   href="{{ .link | safeURL }}"
                   target="_blank"
-                  rel="noopener nofollow">
-                  <span class="sr-only">{{ .title }}</span>
+                  rel="noopener nofollow" title="{{ .title | default .name }}">
+                  <span class="sr-only">{{ .title | default .name }}</span>
                   <i class="{{ .icon }}"></i>
                 </a>
               </li>
