@@ -10,8 +10,6 @@ summary = "Complete, source-verified playbook for securing and governing AI."
 
 This guide lists the work required to secure and govern AI systems, the evidence each task must produce and the framework that asks for it. It covers the OWASP Top 10 for LLM Applications 2026, the OWASP Top 10 for Agentic Applications 2026, the NIST AI Risk Management Framework, ISO/IEC 42001:2023, the amended EU AI Act and Colorado's SB26-189.
 
-**Facts are current to 28 December 2026.** Statements about a framework or a law link to their source. Sections marked _Recommendation_ contain my own implementation advice, which no framework mandates in that exact form. This guide is not legal advice.
-
 ---
 
 ## What Changed in 2026
