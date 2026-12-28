@@ -358,6 +358,7 @@ footer.bg-light {
 
 /* Links */
 .content a:not(.btn, .glightbox),
+.feature-text a,
 footer p a {
   color: var(--charcoal);
   text-decoration: underline;
@@ -367,15 +368,42 @@ footer p a {
 }
 
 .content a:not(.btn, .glightbox):hover,
+.feature-text a:hover,
 footer p a:hover {
   color: var(--charcoal-dark);
   text-decoration-color: currentColor;
 }
 
 .dark .content a:not(.btn, .glightbox),
+.dark .feature-text a,
 .dark footer p a {
   color: #e4e5e7;
   text-decoration-color: #7a7d82;
+}
+
+.feature-text a {
+  font-weight: 600;
+}
+
+/* Home page: the long text about topics, in two columns on wide screens */
+.feature-details {
+  margin-top: 2.5rem;
+}
+
+.feature-details p + p {
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .feature-details {
+    columns: 2;
+    column-gap: 3.5rem;
+  }
+
+  .feature-details p {
+    orphans: 3;
+    widows: 3;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

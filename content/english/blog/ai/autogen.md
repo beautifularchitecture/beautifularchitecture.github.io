@@ -2,7 +2,7 @@
 date = '2026-01-01T12:44:47+10:00'
 draft = false
 title = 'Autogen 0.75'
-tags = ['Autogen', 'Agnetic AI']
+tags = ['Autogen', 'Agentic AI']
 summary = "Agentic AI using Autogen"
 +++
 
