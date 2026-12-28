@@ -4,7 +4,8 @@
   "use strict";
 
   const REACH = 260; // px: buttons further from the pointer than REACH are not lit
-  const LIT = ".btn, .social-icons li a, .share-icons .share-link, .nav-link";
+  const LIT =
+    ".btn, .social-icons li a, .share-icons .share-link, .header .nav-link";
 
   if (
     !matchMedia("(prefers-reduced-motion: no-preference) and (hover: hover)")

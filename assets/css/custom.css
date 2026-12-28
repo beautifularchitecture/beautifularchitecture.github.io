@@ -225,7 +225,8 @@ footer.bg-light {
 /* Glossy buttons */
 .btn,
 .social-icons li a,
-.share-icons .share-link {
+.share-icons .share-link,
+.header .nav-link {
   position: relative;
   overflow: hidden;
   border-color: var(--charcoal);
@@ -243,7 +244,8 @@ footer.bg-light {
 
 .btn:hover,
 .social-icons li a:hover,
-.share-icons .share-link:hover {
+.share-icons .share-link:hover,
+.header .nav-link:hover {
   border-color: var(--charcoal-dark);
   background: var(--gloss) var(--charcoal-dark);
   color: #fff;
@@ -256,7 +258,8 @@ footer.bg-light {
 /* A band of light that crosses the button on hover */
 .btn::before,
 .social-icons li a::before,
-.share-icons .share-link::before {
+.share-icons .share-link::before,
+.header .nav-link::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
@@ -273,7 +276,8 @@ footer.bg-light {
 
 .btn:hover::before,
 .social-icons li a:hover::before,
-.share-icons .share-link:hover::before {
+.share-icons .share-link:hover::before,
+.header .nav-link:hover::before {
   transform: translateX(380%) skewX(-20deg);
   transition: transform 0.7s ease-out;
 }
@@ -282,7 +286,7 @@ footer.bg-light {
 .btn::after,
 .social-icons li a::after,
 .share-icons .share-link::after,
-.header a.nav-link::after {
+.header .nav-link::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -295,26 +299,61 @@ footer.bg-light {
   );
 }
 
-/* Menu: the current page is a glossy button */
-.header a.nav-link {
-  position: relative;
-  overflow: hidden;
+/* Menu: every item is a glossy button, and a light line marks the current page */
+.header .nav-link {
   border-radius: 8px;
-  padding-inline: 14px;
-  --glint: rgba(27, 28, 30, 0.09);
+  padding: 9px 16px;
 }
 
-.dark .header a.nav-link {
-  --glint: rgba(255, 255, 255, 0.12);
+.header .navbar-nav > .nav-item {
+  margin-bottom: 8px;
 }
 
-.header a.nav-link.active {
-  background: var(--gloss) var(--charcoal);
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 2px 8px rgba(27, 28, 30, 0.3);
-  --glint: rgba(255, 255, 255, 0.3);
+@media (min-width: 1024px) {
+  .header .navbar-nav > .nav-item {
+    margin-bottom: 0;
+  }
+
+  .header .navbar-nav {
+    column-gap: 12px;
+  }
+
+  .header .navbar-nav > .nav-item {
+    margin-inline: 0;
+  }
+}
+
+.header .btn-sm {
+  border: 0;
+  padding: 9px 16px;
+  font-size: 1rem;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .header .nav-dropdown > .nav-link,
+  .header .navbar-nav .btn-sm {
+    display: flex;
+    justify-content: center;
+  }
+
+  .header .navbar-nav > li:last-child {
+    display: block;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .header .navbar-nav > li:last-child:has(.btn-sm) {
+    display: none;
+  }
+}
+
+.header .nav-link.active {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 /* Links */
@@ -342,7 +381,8 @@ footer p a:hover {
 @media (prefers-reduced-motion: reduce) {
   .btn::before,
   .social-icons li a::before,
-  .share-icons .share-link::before {
+  .share-icons .share-link::before,
+  .header .nav-link::before {
     display: none;
   }
 }
