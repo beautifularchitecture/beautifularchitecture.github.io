@@ -37,13 +37,13 @@ url = "/books/"
 weight = 4
 
 [[main]]
+name = "Authors"
+url = "/authors/"
 weight = 5
-name = "Pages"
 
 [[main]]
-parent = "Pages"
-name = "About Us"
-url = "/authors/"
+weight = 6
+name = "Pages"
 
 [[main]]
 parent = "Pages"
