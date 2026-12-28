@@ -1,5 +1,5 @@
 ---
 title: "Blog Posts"
 meta_title: ""
-description: "this is meta description"
+description: "Every article on The Beautiful Architecture: AI agents, context engineering, evals, system design, software fundamentals and soft skills."
 ---

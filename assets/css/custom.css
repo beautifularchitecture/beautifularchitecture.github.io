@@ -385,6 +385,12 @@ footer p a:hover {
   font-weight: 600;
 }
 
+/* Diagrams have dark arrows, so they keep a light background in dark mode */
+.dark .content pre.mermaid {
+  background-color: #eceef1;
+  color: var(--charcoal);
+}
+
 /* Home page: the long text about topics, in two columns on wide screens */
 .feature-details {
   margin-top: 2.5rem;

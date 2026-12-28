@@ -34,7 +34,7 @@ Articles can include comments powered by Disqus. Disqus may set its own cookies 
 
 ### Hosting, fonts and embedded content
 
-The blog is hosted on GitHub Pages. Fonts, icons, scripts and some images come from other providers, including Google, Cloudflare, jsDelivr, Font Awesome and GitHub. Some articles include videos or other embedded pages, such as YouTube. Your browser contacts these services directly, so they can see your IP address and browser details. Each one has its own privacy policy.
+The blog is hosted on GitHub Pages. Fonts, icons, scripts and some images come from other providers, including Google, Cloudflare, jsDelivr, Font Awesome and GitHub. Our [bookshelf](/books/) looks up cover pictures from Open Library. Some articles include videos or other embedded pages, such as YouTube. Your browser contacts these services directly, so they can see your IP address and browser details. Each one has its own privacy policy.
 
 ### What is kept in your browser
 

@@ -3,6 +3,7 @@ date = '2023-01-01T12:44:47+10:00'
 draft = false
 title = 'JEE Design Patterns'
 tags = ['JEE Design Patterns', 'Interview']
+summary = "Common JEE design patterns for building scalable and maintainable enterprise Java applications."
 +++
 
 JEE design patterns are specialized solutions for enterprise Java applications. They address scalability, maintainability and performance challenges in distributed systems, helping developers build robust, modular and efficient enterprise-grade software.

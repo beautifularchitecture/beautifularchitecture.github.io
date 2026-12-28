@@ -25,10 +25,10 @@ layout = "single"
 .book-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08);}
 .book-main-link{display:flex;flex-direction:column;text-decoration:none;color:inherit;flex:1;}
 .book-cover{height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f3f4f6,#e8eaee);overflow:hidden;}
-.dark .book-cover{background:linear-gradient(180deg,#2a2f3a,#1f2430);}
+.dark .book-cover{background:linear-gradient(180deg,#e4e6ea,#cfd2d8);}
 .book-cover img{width:100%;height:100%;object-fit:cover;display:block;}
 .book-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:1rem;color:#6b7280;height:100%;width:100%;}
-.book-fallback svg{width:56px;height:56px;opacity:.75;}
+.book-cover .book-fallback img{width:72%;max-width:170px;height:auto;object-fit:contain;}
 .book-fallback span{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;text-align:center;}
 .book-body{padding:.75rem .75rem .9rem;display:flex;flex-direction:column;gap:.35rem;}
 .book-title{font-size:.95rem;line-height:1.35;font-weight:600;}
@@ -44,7 +44,7 @@ layout = "single"
   const grid = document.getElementById('books-grid');
   const search = document.getElementById('book-search');
   const count = document.getElementById('books-count');
-  const fallbackSvg = '<div class="book-fallback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Book</span></div>';
+  const fallbackIcon = '<div class="book-fallback"><img src="/images/book-icon.webp" alt="" loading="lazy" width="480" height="382"></div>';
 
   function esc(s){return String(s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));}
 
@@ -55,7 +55,7 @@ layout = "single"
     return `<div class="book-card-wrap">
       <div class="book-card">
         ${main}
-          <div class="book-cover">${fallbackSvg}</div>
+          <div class="book-cover">${fallbackIcon}</div>
           <div class="book-body">
             <div class="book-cat">${esc(b.category)}</div>
             <div class="book-title">${esc(b.title)}</div>
