@@ -12,22 +12,6 @@ This guide lists the work required to secure and govern AI systems, the evidence
 
 ---
 
-## What Changed in 2026
-
-Guidance written before August 2026 is out of date in at least five places.
-
-| Change                                                                                                                                                                                                            | Date            | What to do                                                                                        |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------- |
-| [OWASP Top 10 for LLM Applications 2026](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10) replaced the 2025 edition                                                                                     | 4 August 2026   | Remap every control and finding. Eight of the ten IDs now point to a different risk.              |
-| [EU AI Omnibus, Regulation (EU) 2026/1744](https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force) amended the AI Act                                                                              | 27 July 2026    | Replace the old high-risk date of 2 August 2026 with the two later dates in the EU section below. |
-| [First harmonised AI Act standard, EN 18286:2026](https://digital-strategy.ec.europa.eu/en/library/first-harmonised-standard-supporting-ai-act-published-official-journal) was referenced in the Official Journal | 19 October 2026 | Use EN 18286, not ISO/IEC 42001, to claim presumption of conformity with Article 17.              |
-| [ISO/IEC 27090:2026](https://www.iso.org/insights/ISO-27090-explained) was published                                                                                                                              | October 2026    | Use it as guidance on security threats to AI systems. It contains no certifiable requirements.    |
-| [NIST released the draft SI RMF 2.0](https://www.nist.gov/itl/ai-risk-management-framework), the first update to the AI RMF                                                                                       | 9 December 2026 | Keep AI RMF 1.0 as the baseline. Review the draft and comment before 8 February 2027.             |
-
-**The "SI" terminology.** NIST now writes "super intelligence (SI)" where it previously wrote "artificial intelligence (AI)". An executive order of 29 September 2026 [directed US executive departments and agencies](https://csrc.nist.gov/projects/cosais) to make that substitution. NIST states that previously issued documents have not been altered. The rename does not signal a different class of technology: the [SI RMF 2.0 draft](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf) calls itself the successor to the AI RMF. This guide uses "AI" except in NIST document titles.
-
----
-
 ## How the Frameworks Fit Together
 
 Each framework answers a different question. None of them replaces another.
@@ -437,6 +421,8 @@ def strip_invisible(text: str) -> str:
 
 Version 1.0 defines seven characteristics of trustworthy AI: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpretable, privacy-enhanced and fair with harmful bias managed.
 
+**NIST "SI" terminology.** NIST now writes "super intelligence (SI)" where it previously wrote "artificial intelligence (AI)". An executive order of 29 September 2026 [directed US executive departments and agencies](https://csrc.nist.gov/projects/cosais) to make that substitution. NIST states that previously issued documents have not been altered. The rename does not signal a different class of technology: the [SI RMF 2.0 draft](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf) calls itself the successor to the AI RMF. This guide uses "AI" except in NIST document titles.
+
 ### GOVERN
 
 | Category | Outcome                                                      | Work to complete                                                | Evidence                                   |
@@ -523,6 +509,8 @@ _Recommendation:_ keep AI RMF 1.0 as your control baseline until NIST publishes 
 | [IR 8605](https://csrc.nist.gov/pubs/ir/8605/ipd) and [IR 8605A](https://csrc.nist.gov/pubs/ir/8605/a/ipd) | Drafts, 11 December 2026, comments due 12 February 2027 | SP 800-53 control overlays: method and predictive systems |
 
 NIST [plans to release](https://csrc.nist.gov/projects/cosais) the overlay volumes for generative and agentic systems in 2027.
+
+For AI security threat guidance outside NIST, [ISO/IEC 27090:2026](https://www.iso.org/insights/ISO-27090-explained) (published October 2026) describes security threats to AI systems. It contains no certifiable requirements.
 
 ---
 
@@ -843,6 +831,7 @@ The two Python examples were executed with tests before publication. Recheck the
 - [NIST AI 600-1, Generative AI Profile](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf)
 - [NIST SP 2400-101, SI RMF 2.0 initial public draft](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf)
 - [ISO/IEC 42001:2023](https://www.iso.org/standard/42001)
+- [ISO/IEC 27090:2026](https://www.iso.org/insights/ISO-27090-explained)
 - [European Commission, AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
 - [AI Act Service Desk, article explorer](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113)
 - [Colorado SB26-189](https://leg.colorado.gov/bills/sb26-189)
