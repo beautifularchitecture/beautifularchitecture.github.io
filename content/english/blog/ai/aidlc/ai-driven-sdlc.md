@@ -8,7 +8,7 @@ summary = 'AI-driven software development: AWS AI-DLC, the Anthropic, OpenAI, Go
 
 AI-DLC, AI-native SDLC, spec-driven development and software factory. This guide explains what each approach asks you to do, what it costs, and when it is worth using.
 
-## The short version
+## Introduction:
 
 - **All the approaches share one idea.** Write down what you want, let the agent build it, give the agent a check that passes or fails, and have a named person approve the risky decisions.
 - **They differ in how much process they add.** A spec toolkit adds a few files per feature. AWS AI-DLC can run 33 stages.
@@ -16,8 +16,7 @@ AI-DLC, AI-native SDLC, spec-driven development and software factory. This guide
 - **To improve an existing company process,** use Anthropic's playbook one practice at a time.
 - **To get a formal audit trail,** look at AI-DLC.
 - **To decide who is responsible for what,** borrow OpenAI's "Delegate, Review, Own" split. It works with everything else.
-- **Leave unattended agents until last.** They depend on tests, permissions and limits that most teams have not built yet.
-- **Nobody has proved which approach is best.** No source found for this guide tests them against each other in a controlled study.
+- **Nobody has proved which approach is best yet.** No source found for this guide tests them against each other in a controlled study.
 
 ## Why the old process stops working
 
