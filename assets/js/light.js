@@ -1,4 +1,5 @@
 // Moves a blurred copy of the mouse pointer behind the page and lights the buttons near the pointer.
+// The copy takes the shape of the real pointer: an arrow, a hand over links or an I-beam over text.
 // The script does nothing on touch screens or when the visitor asks the device for less motion.
 (function () {
   "use strict";
@@ -29,9 +30,38 @@
   let toX = 0;
   let toY = 0;
   let started = false;
+  let pressed = false;
   let moving = false;
 
+  // True when the point is on a line of selectable text that belongs directly to el.
+  const onText = (el, px, py) => {
+    if (getComputedStyle(el).userSelect === "none") return false;
+    const range = document.createRange();
+    for (const node of el.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) continue;
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (px >= r.left && px < r.right && py >= r.top && py < r.bottom) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  // Browsers do not report the pointer they draw for "cursor: auto", so text is detected from its position.
+  const shapeAt = (px, py) => {
+    const el = document.elementFromPoint(px, py);
+    if (!el) return "arrow";
+    const { cursor } = getComputedStyle(el);
+    if (cursor === "pointer") return "hand";
+    if (cursor === "text") return "text";
+    return cursor === "auto" && onText(el, px, py) ? "text" : "arrow";
+  };
+
   const step = () => {
+    // The real pointer keeps its shape while a button is held, for example during a text selection.
+    if (!pressed) reflection.dataset.shape = shapeAt(toX, toY);
     x += (toX - x) * 0.18;
     y += (toY - y) * 0.18;
     glow.style.transform = `translate(${x}px, ${y}px)`;
@@ -51,23 +81,30 @@
     if (moving) requestAnimationFrame(step);
   };
 
+  const wake = () => {
+    if (moving) return;
+    moving = true;
+    requestAnimationFrame(step);
+  };
+
   addEventListener(
     "pointermove",
     (event) => {
       if (event.pointerType === "touch") return;
       toX = event.clientX;
       toY = event.clientY;
+      pressed = event.buttons !== 0;
       if (!started) {
         started = true;
         x = toX;
         y = toY;
         document.body.classList.add("pointer-seen");
       }
-      if (!moving) {
-        moving = true;
-        requestAnimationFrame(step);
-      }
+      wake();
     },
     { passive: true },
   );
+
+  // Scrolling moves new content under a pointer that stays still.
+  addEventListener("scroll", () => started && wake(), { passive: true });
 })();

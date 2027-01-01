@@ -178,6 +178,42 @@ body::before {
   clip-path: polygon(0 0, 0 82%, 27% 64%, 46% 100%, 62% 94%, 44% 59%, 82% 59%);
 }
 
+/* The margins put the fingertip and the middle of the I-beam where the arrow has its tip. */
+.pointer-reflection[data-shape="hand"] {
+  width: 18px;
+  height: 22px;
+  margin-left: -7px;
+}
+
+.pointer-reflection[data-shape="hand"]::before {
+  clip-path: path(
+    "M6 1.7a1.7 1.7 0 0 1 3.4 0V8.5a1.6 1.6 0 0 1 3 .3a1.6 1.6 0 0 1 3 .6a1.4 1.4 0 0 1 2.6 1V15c0 3-1.5 4.5-2 7H7.5C7 20 4.5 17.5 1.2 13.3a1.6 1.6 0 0 1 2.4-2.1L6 13.5Z"
+  );
+}
+
+.pointer-reflection[data-shape="text"] {
+  width: 10px;
+  height: 20px;
+  margin: -10px 0 0 -5px;
+}
+
+.pointer-reflection[data-shape="text"]::before {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 12%,
+    64% 12%,
+    64% 88%,
+    100% 88%,
+    100% 100%,
+    0 100%,
+    0 88%,
+    36% 88%,
+    36% 12%,
+    0 12%
+  );
+}
+
 .pointer-seen .pointer-glow {
   opacity: 1;
 }
